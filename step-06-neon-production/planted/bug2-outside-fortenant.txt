@@ -1,0 +1,57 @@
+> learn-mcp-step-06@1.0.0 test
+> node --env-file-if-exists=.env scripts/test-with-branch.mjs test/security.test.ts
+Creating Neon branch test-20261203165253 from main…
+  Applied 0001_staging_flat_sales.sql
+  Applied 0002_first_normal_form.sql
+  Applied 0003_second_normal_form.sql
+  Applied 0004_third_normal_form.sql
+  Applied 0005_reader_access.sql
+  Applied 0006_app_role.sql
+  Applied 0007_row_level_security.sql
+  7 migration(s) applied.
+ RUN  v5.1.2 D:/MCP Hackathon/learn-mcp/step-06-neon-production
+ ❯ test/security.test.ts (11 tests | 1 failed) 63103ms
+   ❯ data matrix (4)
+     × every tool: company B sees exactly its own data 1309ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/security.test.ts > data matrix > every tool: company B sees exactly its own data
+AssertionError: expected [] to deeply equal [ 'SO-1002', 'SO-1001' ]
+- Expected
++ Received
+- [
+-   "SO-1002",
+-   "SO-1001",
+- ]
++ []
+ ❯ test/security.test.ts:188:94
+    187|       true),
+    188|     ).rejects.toThrow(/row-level security/);
+    189|     // The other tables aren't writable by the Worker's role at all.
+       |                                                ^
+    190|     for (const table of ["categories", "products", "customers"]) {
+    191|       await expect(asTenant(b.orgId, (db) => db.query(`DELETE FROM ${t…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: This socket has been closed.
+ ❯ CloudflareSocket._listen node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps_ssr/pg.js?v=9c669023:2582:29
+This error originated in "test/security.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "every tool: company B sees exactly its own data". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: This socket has been closed.
+ ❯ CloudflareSocket._listen node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/deps_ssr/pg.js?v=9c669023:2582:29
+This error originated in "test/security.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "every tool: a cursor or a product name from another company leads to nothing of theirs". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+     Errors  2 errors
+   Start at  21:53:24
+   Duration  81.13s (tests 79%, transform 13%, setup 7%)
+Deleting Neon branch test-20261203165253…

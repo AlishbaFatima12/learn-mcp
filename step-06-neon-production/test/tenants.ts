@@ -1,0 +1,113 @@
+import { env } from "cloudflare:workers";
+import { Client } from "pg";
+import { addMember, signUp, tokenFor } from "./helpers";
+
+/**
+ * Database helpers for the tests. Two kinds of connection:
+ *
+ * - asOwner: Neon's owner role, which has BYPASSRLS. Only for setting up test
+ *   companies and for the query check, which needs to see past row-level
+ *   security on purpose.
+ * - asApp: stockroom_app through the HYPERDRIVE binding, exactly what the
+ *   Worker uses, with NO company set. Used to prove the policies fail closed
+ *   and to try what an attacker who got a raw connection could do.
+ *
+ * The tools themselves go through forTenant (src/db.ts).
+ */
+async function connect(connectionString: string): Promise<Client> {
+  const client = new Client({ connectionString });
+  client.on("error", () => {}); // the closed-socket notice after end()
+  await client.connect();
+  return client;
+}
+
+export async function asOwner<T>(work: (db: Client) => Promise<T>): Promise<T> {
+  const client = await connect(env.TEST_OWNER_URL);
+  try {
+    return await work(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+export async function asApp<T>(work: (db: Client) => Promise<T>): Promise<T> {
+  const client = await connect(env.HYPERDRIVE.connectionString);
+  try {
+    return await work(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+/** The business tables row-level security must cover. */
+export const BUSINESS_TABLES = [
+  "public.categories",
+  "public.products",
+  "public.customers",
+  "public.orders",
+  "public.order_items",
+  "staging.flat_sales",
+] as const;
+
+/**
+ * Makes a small company of its own in Neon (as the owner, with the company
+ * set, like the seed script) and a signed-in admin of it, so tests that
+ * create orders never touch the demo company's numbers.
+ *
+ * Catalog: Rice 1kg (300), Tea 100g (450), Salt 800g (90, never sold).
+ * Customer: Test Shop <shop@<orgId>.test>.
+ * Orders: SO-1001 on 2026-10-05 (2 × Rice, 1 × Tea = 1050),
+ *         SO-1002 on 2026-11-10 (3 × Tea = 1350).
+ */
+export async function makeCompany(orgId: string) {
+  await asOwner(async (db) => {
+    await db.query("BEGIN");
+    await db.query("SELECT set_config('app.tenant_id', $1, true)", [orgId]);
+    const category = await db.query(
+      "INSERT INTO categories (org_id, name, tax_rate) VALUES ($1, 'Grocery', 0) RETURNING category_id",
+      [orgId],
+    );
+    const categoryId = category.rows[0].category_id;
+    const products = await db.query(
+      `INSERT INTO products (org_id, category_id, name, list_price)
+       VALUES ($1, $2, 'Rice 1kg', 300), ($1, $2, 'Tea 100g', 450), ($1, $2, 'Salt 800g', 90)
+       RETURNING product_id, name`,
+      [orgId, categoryId],
+    );
+    const id = Object.fromEntries(products.rows.map((p) => [p.name, p.product_id]));
+    const customer = await db.query(
+      "INSERT INTO customers (org_id, name, email, city) VALUES ($1, 'Test Shop', $2, 'Lahore') RETURNING customer_id",
+      [orgId, `shop@${orgId}.test`],
+    );
+    const customerId = customer.rows[0].customer_id;
+    const orders = await db.query(
+      `INSERT INTO orders (org_id, order_number, customer_id, order_date)
+       VALUES ($1, 'SO-1001', $2, '2026-10-05'), ($1, 'SO-1002', $2, '2026-11-10')
+       RETURNING order_id, order_number`,
+      [orgId, customerId],
+    );
+    const order = Object.fromEntries(orders.rows.map((o) => [o.order_number, o.order_id]));
+    await db.query(
+      `INSERT INTO order_items (org_id, order_id, product_id, quantity, unit_price)
+       VALUES ($1, $2, $3, 2, 300), ($1, $2, $4, 1, 450), ($1, $5, $4, 3, 450)`,
+      [orgId, order["SO-1001"], id["Rice 1kg"], id["Tea 100g"], order["SO-1002"]],
+    );
+    await db.query(
+      `INSERT INTO staging.flat_sales (org_id, order_number, order_date, customer_name, customer_email, customer_city,
+                                       product, category, category_tax_rate, unit_price, quantity)
+       VALUES ($1, 'SO-1001', '2026-10-05', 'Test Shop', $2, 'Lahore', 'Rice 1kg; Tea 100g', 'Grocery', '0', '300; 450', '2; 1')`,
+      [orgId, `shop@${orgId}.test`],
+    );
+    await db.query("COMMIT");
+  });
+
+  const admin = await signUp(`admin-${orgId}`);
+  await env.DB.prepare("INSERT OR IGNORE INTO organization (id, name, slug, createdAt) VALUES (?, ?, ?, ?)")
+    .bind(orgId, `Test company ${orgId}`, orgId, new Date().toISOString())
+    .run();
+  await addMember(orgId, admin.userId, "admin");
+  return { orgId, customerEmail: `shop@${orgId}.test`, token: await tokenFor({ userId: admin.userId, orgId }) };
+}
+
+/** A company id that no other test, or earlier run, uses. */
+export const freshOrgId = (label: string) => `test-${label}-${crypto.randomUUID().slice(0, 8)}`;

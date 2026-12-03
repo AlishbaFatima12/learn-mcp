@@ -1,0 +1,56 @@
+> learn-mcp-step-06@1.0.0 test
+> node --env-file-if-exists=.env scripts/test-with-branch.mjs test/security.test.ts test/query-check.test.ts
+Creating Neon branch test-20261203165501 from main…
+  Applied 0001_staging_flat_sales.sql
+  Applied 0002_first_normal_form.sql
+  Applied 0003_second_normal_form.sql
+  Applied 0004_third_normal_form.sql
+  Applied 0005_reader_access.sql
+  Applied 0006_app_role.sql
+  Applied 0007_row_level_security.sql
+  7 migration(s) applied.
+ RUN  v5.1.2 D:/MCP Hackathon/learn-mcp/step-06-neon-production
+ ❯ test/query-check.test.ts (4 tests | 1 failed) 84957ms
+   ❯ query check: every tool query filters by company itself (4)
+     × list_orders and get_sales_summary 3249ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/query-check.test.ts > query check: every tool query filters by company itself > list_orders and get_sales_summary
+AssertionError: listOrders: expected { orders: [ { …(7) }, …(49) ], …(1) } to deeply equal { Object (orders, nextCursor) }
+- Expected
++ Received
+  {
+-   "nextCursor": null,
++   "nextCursor": "eyJkIjoiMjAyNi0wOC0yNSIsImkiOjEwMn0",
+    "orders": [
++     {
++       "city": "Quetta",
++       "customer": "Quetta Wholesale",
++       "lines": 2,
++       "order_date": "2026-11-28",
++       "order_number": "SO-1137",
++       "total": 2710,
++       "units": 4,
++     },
++     {
++       "city": "Multan",
++       "customer": "Multan General Store",
++       "lines": 1,
++       "order_date": "2026-11-27",
++       "order_number": "SO-1148",
++       "total": 13000,
++       "units": 5,
++     },
++     {
++       "city": "Hyderabad",
++       "customer": "Karachi Foods",
+… (435 lines of the diff left out) …
+       |                                                 ^
+     45|   const [worker, owner] = [await asWorker(work), await bypassingRls(wo…
+     46|   expect(owner, label).toEqual(worker);
+ ❯ test/query-check.test.ts:79:3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 14 passed (15)
+   Start at  21:55:30
+   Duration  109.42s (tests 83%, transform 13%, setup 4%)
+Deleting Neon branch test-20261203165501…

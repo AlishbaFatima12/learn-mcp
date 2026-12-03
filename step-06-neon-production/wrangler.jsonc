@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-03",
+  "observability": { "enabled": true },
+  // Public, non-secret settings. BETTER_AUTH_SECRET is a secret, set with
+  // `wrangler secret put` in production and in .dev.vars locally.
+  // `wrangler dev` and the tests override this URL from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.alishbafatima25.workers.dev"
+  },
+  // D1 holds only sign-in data. Created with:
+  //   npx wrangler d1 create learn-mcp-step-06-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "8d0ac73d-a722-4be5-9b8f-caadca6fe113",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Neon (branch step-06) through Hyperdrive, which keeps warm, pooled
+  // connections near Neon, so a Worker request doesn't pay for a new TLS
+  // and login handshake each time. Connects as stockroom_app (no BYPASSRLS).
+  // Query caching is OFF: a cache keyed on the SQL text doesn't see the
+  // company set with set_config, so it could hand one company's rows to
+  // another. Created with:
+  //   npx wrangler hyperdrive create learn-mcp-step-06 --connection-string="postgresql://stockroom_app:<password>@<direct host>/neondb?sslmode=require" --caching-disabled
+  // The ID is an identifier, not a secret. The password lives in Hyperdrive.
+  // Locally, `wrangler dev` uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the environment (see .env.example), never a string in this file.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "6dbc66d00ece4ef1b21bac45ca103be2" }]
+}

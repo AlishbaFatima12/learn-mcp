@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run dev`. Never commit .dev.vars.
+# Generate a secret with: npx auth secret   (or any 32+ random characters)
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Your local Worker's URL while developing.
+BETTER_AUTH_URL=http://localhost:8787
+# No database URL here: the Worker reaches Neon only through the HYPERDRIVE
+# binding. For `npm run dev`, Wrangler reads the local stand-in for Hyperdrive,
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE, from .env (see .env.example).
