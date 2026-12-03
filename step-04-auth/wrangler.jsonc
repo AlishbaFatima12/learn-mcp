@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-03",
+  "observability": { "enabled": true },
+  // Public, non-secret settings. BETTER_AUTH_SECRET is a secret: it is set
+  // with `wrangler secret put` in production and in .dev.vars locally.
+  // `wrangler dev` and the tests override this URL from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.alishbafatima25.workers.dev"
+  },
+  // Notes stay in Workers KV, now with every key prefixed by company and user.
+  // Created with: npx wrangler kv namespace create learn-mcp-step-04-notes
+  // (IDs are identifiers, not secrets.)
+  "kv_namespaces": [{ "binding": "NOTES", "id": "aa693038028d46609d66ece01a50024f" }],
+  // D1 holds only sign-in data: users, sessions, companies, members, OAuth
+  // clients and tokens. Created with: npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "6922068e-8566-4782-8d0c-e37c41723996",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
