@@ -1,0 +1,9 @@
+# Copy to .dev.vars for `npm run dev`. Never commit .dev.vars.
+# Generate a secret with: npx auth secret   (or any 32+ random characters)
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Your local Worker's URL while developing.
+BETTER_AUTH_URL=http://localhost:8787
+# Neon, read-only role, POOLED connection (hostname has -pooler), dev branch:
+#   npx neon connection-string step-05-dev --role-name stockroom_reader --pooled
+# Remove "&channel_binding=require" from the end.
+DATABASE_URL=postgresql://stockroom_reader:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=verify-full

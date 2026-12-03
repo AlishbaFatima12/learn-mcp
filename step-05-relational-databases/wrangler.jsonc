@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-03",
+  "observability": { "enabled": true },
+  // Public, non-secret settings. Two secrets are set with
+  // `wrangler secret put` in production and in .dev.vars locally:
+  //   BETTER_AUTH_SECRET  signs cookies and OAuth state
+  //   DATABASE_URL        the Neon connection string (branch step-05)
+  // `wrangler dev` and the tests override this URL from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-05.alishbafatima25.workers.dev"
+  },
+  // D1 holds only sign-in data: users, sessions, companies, members, OAuth
+  // clients and tokens. Business data (sales) lives in Neon Postgres.
+  // Created with: npx wrangler d1 create learn-mcp-step-05-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "1c0b2e75-a88d-444f-a14f-1ca2223784f3",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
