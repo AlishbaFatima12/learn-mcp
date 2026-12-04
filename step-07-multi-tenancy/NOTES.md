@@ -48,4 +48,25 @@ The test used two users, each with their own company:
 
 **Found while testing.** At first, ChatGPT connected silently as User 1: the browser was still signed in to the server from the Claude connection. The consent, company and invitation pages now show "Signed in as … · Use another account".
 
+## What I did and what I got
+
+| What I did | What I got |
+| --- | --- |
+| Built the tenant module, the tenant router and the company tools with Claude, on a copy of step 06 | Every request knows its company, user, role and tier. Shared companies use one database with row-level security; the enterprise company uses its own database. |
+| Ran `npm test` (a temporary Neon branch with a shared and a dedicated database) | 91 of 91 tests pass, including the cross-tenant suite: every attempt to reach another company's data failed |
+| Deployed the server and connected it in Claude with my main account | User 1, an admin of Lahore Distributors (shared tier), with the sample data |
+| Reconnected ChatGPT with a second email, using "Use another account" | User 2, an admin of Indus Industrial (enterprise tier, its own database `tenant_enterprise`) |
+| Asked each app for its company, its newest orders and the other company's order | Each saw only its own orders. The other company's order came back as "not found in your company". |
+| Checked Hyperdrive analytics and the two databases | Lahore's queries went to the shared database and Indus's to the enterprise one. The enterprise database holds only Indus's 8 orders. |
+| Invited User 2 to Lahore from Claude, and accepted as User 2 | User 2 is now in two companies: admin of Indus, member of Lahore |
+| Reconnected ChatGPT twice, choosing Lahore, then Indus | The picker showed both companies each time and never looped. Each choice showed that company's orders only. |
+| Tried to change Lahore's settings as a member, then Indus's as admin | Lahore: "Permission denied" (403). Indus: saved, and the next order list used the new threshold right away. |
+| Found that ChatGPT first reused my Claude sign-in | Added "Use another account" to the consent, company and invitation pages |
+
+Screenshots: [claude.png](claude.png), [chatgpt.png](chatgpt.png), [chatgpt-company-picker.png](chatgpt-company-picker.png), [chatgpt-member-403.png](chatgpt-member-403.png).
+
 ## Reflection
+
+- **What I learned:** I learned how to keep each company's data separate, and how signing in works for an admin and for a contributor (member).
+- **What was hard:** the signing-in process on both Claude and ChatGPT. I got past it by removing the ChatGPT app and reconnecting with my second email, through "Use another account".
+- **What I will learn next:** semantic search, in step 8.
