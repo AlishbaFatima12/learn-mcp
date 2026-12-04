@@ -8,7 +8,9 @@
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
   // The notes live in Workers KV, readable by every copy of the Worker.
-  // Created with: npx wrangler kv namespace create NOTES
+  // Step 3's own namespace, created with:
+  //   npx wrangler kv namespace create learn-mcp-step-03-notes
+  // (it used to share step 2's; its two notes were copied across)
   // (a namespace ID is an identifier, not a secret).
-  "kv_namespaces": [{ "binding": "NOTES", "id": "e9c0ee2f17d24e3e97e276a1b3a2d695" }]
+  "kv_namespaces": [{ "binding": "NOTES", "id": "0a8547f1f77f4d01a51ebd94c15044f7" }]
 }

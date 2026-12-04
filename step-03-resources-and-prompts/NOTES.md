@@ -9,7 +9,7 @@ The Step 02 notes server, now offering the same notes **three ways**:
 
 Deployed 1 Dec 2026. Checked live: `resources/list` shows the notes, `resources/read` returns a note as markdown, and `prompts/get` builds the prompt for `tag: "call"`.
 
-It uses the same `NOTES` KV namespace as Step 02, so the notes saved in Claude and ChatGPT during Step 02 appear here as resources.
+It has its own KV namespace, `learn-mcp-step-03-notes`. At first it shared step 2's `NOTES` namespace; on 4 December I gave it its own (each step must have its own resources) and copied the two notes across, so they still appear here as resources.
 
 ## The three MCP primitives, and who controls each
 

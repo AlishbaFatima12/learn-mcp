@@ -65,6 +65,23 @@ The test used two users, each with their own company:
 
 Screenshots: [claude.png](claude.png), [chatgpt.png](chatgpt.png), [chatgpt-company-picker.png](chatgpt-company-picker.png), [chatgpt-member-403.png](chatgpt-member-403.png).
 
+## Run, test, deploy
+
+From this folder, with Node 24:
+
+```bash
+npm ci
+cp .dev.vars.example .dev.vars    # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
+cp .env.example .env              # NEON_PROJECT_ID, owner URLs of a dev branch, local Hyperdrive strings
+npm run typecheck                 # works on a fresh clone too: src/secrets.d.ts declares the secret
+npm test                          # needs a signed-in Neon CLI: temporary branch with a shared and a
+                                  # dedicated database, 91 tests incl. the cross-tenant suite, then deleted
+npm run db:migrate:all            # migrations on every tenant database, stops at the first failure
+npm run dev
+```
+
+Deploy: `npx wrangler d1 migrations apply DB --remote`, `npx wrangler secret put BETTER_AUTH_SECRET`, then `npm run deploy`. Making a company dedicated is in [TENANCY.md](TENANCY.md). Resources of this step only: D1 `learn-mcp-step-07-auth`, its own KV `CACHE` namespace, Neon branch `step-07` (`neondb` and `tenant_enterprise`), and one Hyperdrive config for each of those two databases.
+
 ## Reflection
 
 - **What I learned:** I learned how to keep each company's data separate, and how signing in works for an admin and for a contributor (member).

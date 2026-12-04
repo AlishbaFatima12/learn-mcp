@@ -87,6 +87,32 @@ Hybrid search added nothing here: bge-m3 already ranked every product code first
   - `find_products` returns only the caller's catalog
 - The data matrix in `test/security.test.ts` now covers both policy tables. Company B can't insert a document or a passage for A, and an UPDATE or DELETE aimed at A's rows changes 0 rows.
 
+## Run, test, deploy
+
+From this folder, with Node 24:
+
+```bash
+npm ci
+cp .dev.vars.example .dev.vars          # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
+cp .env.example .env                    # NEON_PROJECT_ID, owner URLs of a dev branch, local Hyperdrive strings
+npm run typecheck                       # works on a fresh clone too: src/secrets.d.ts declares the secrets
+node scripts/eval-retrieval.mjs --test  # the retrieval eval CI runs (test embedder, no network)
+npm test                                # needs a signed-in Neon CLI: makes a temporary branch from main,
+                                        # migrates it, runs the 97 tests, then deletes the branch
+npm run dev                             # local Worker on the dev branch through Hyperdrive's local strings
+```
+
+With the real model, which needs `WORKERS_AI_ACCOUNT_ID` and `WORKERS_AI_API_TOKEN` (I pass `npx wrangler auth token` for the one command instead of making a token):
+
+```bash
+npm run eval:retrieval                   # bge-m3 numbers in the table above
+npm run db:migrate:all                   # migrations 0009 and 0010 on every tenant database
+npm run embed -- --org <id> --policies lahore-distributors
+npm run embed -- --org <id> --policies indus-industrial --db ENTERPRISE
+```
+
+Deploy: `npx wrangler d1 migrations apply DB --remote`, `npx wrangler secret put BETTER_AUTH_SECRET`, then `npm run deploy`. Resources of this step only: D1 `learn-mcp-step-08-auth`, KV `learn-mcp-step-08-cache`, Neon branch `step-08` (shared tier `neondb` and dedicated `tenant_enterprise`), and a Hyperdrive config for each of those two databases.
+
 ## Live test
 
 4 December 2026, deployed server. In Claude I was User 1 (admin of Lahore Distributors, shared tier). In ChatGPT I tested Lahore first as User 1, then Indus Industrial (dedicated tier) as User 2.

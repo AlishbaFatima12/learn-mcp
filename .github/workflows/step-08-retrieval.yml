@@ -35,3 +35,9 @@ jobs:
           node-version: 24
       - name: Retrieval eval (test embedder)
         run: node scripts/eval-retrieval.mjs --test
+      # A fresh clone must type-check without the git-ignored .dev.vars
+      # (src/secrets.d.ts declares the secrets). wrangler types needs no login.
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
