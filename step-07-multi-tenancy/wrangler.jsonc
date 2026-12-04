@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  // Public, non-secret settings. BETTER_AUTH_SECRET is a secret, set with
+  // `wrangler secret put` in production and in .dev.vars locally.
+  // `wrangler dev` and the tests override this URL from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.alishbafatima25.workers.dev"
+  },
+  // D1 holds sign-in data: users, companies, members, invitations, and the
+  // tenant registry (which tier and database each company uses). Created with:
+  //   npx wrangler d1 create learn-mcp-step-07-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "f8048140-f0ac-4acc-8c5c-f3ab45d99475",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Cache for per-company settings, under company-scoped keys built by
+  // tenantKey() (org:<orgId>:settings). Neon stays the source of truth.
+  //   npx wrangler kv namespace create learn-mcp-step-07-cache
+  "kv_namespaces": [{ "binding": "CACHE", "id": "74ffd52da5d4401ca5a02a70fb839de2" }],
+  // One Hyperdrive config per tenant database, all on Neon branch step-07,
+  // all connecting as stockroom_app (NOBYPASSRLS), all with query caching
+  // OFF (a cache keyed on SQL text doesn't see the company setting).
+  //   HYPERDRIVE             the shared database "neondb": most companies,
+  //                          kept apart by row-level security
+  //   HYPERDRIVE_ENTERPRISE  the dedicated database "tenant_enterprise":
+  //                          one enterprise company, and no one else's rows
+  // Created with:
+  //   npx wrangler hyperdrive create <name> --connection-string="postgresql://stockroom_app:<password>@<direct host>/<database>?sslmode=require" --caching-disabled
+  // The IDs are identifiers, not secrets; the password lives in Hyperdrive.
+  // Which company uses which binding is in D1's tenant table, not here.
+  // Locally, `wrangler dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
+  // from .env (see .env.example), never a string in this file.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "11254e984d2147ca84569d5033e307cf" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "8d33e1d9918048319917de4d25346e3f" }
+  ]
+}
