@@ -1,0 +1,65 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-11",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-05",
+  "observability": { "enabled": true },
+  // Public, non-secret settings. BETTER_AUTH_SECRET is a secret, set with
+  // `wrangler secret put` in production and in .dev.vars locally.
+  // `wrangler dev` and the tests override this URL from .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-11.alishbafatima25.workers.dev",
+    // Which embedder the search tools use: "bge-m3" (Workers AI, production)
+    // or "test" (deterministic, no network; vitest.config.ts sets it).
+    "EMBEDDER": "bge-m3"
+  },
+  // Workers AI, for embeddings: @cf/baai/bge-m3, 1,024 numbers per text.
+  // Always remote (it runs on Cloudflare's GPUs), so `wrangler dev` needs a
+  // login; the tests use the test embedder and never call it.
+  "ai": { "binding": "AI" },
+  // D1 holds sign-in data: users, companies, members, invitations, and the
+  // tenant registry (which tier and database each company uses). Created with:
+  //   npx wrangler d1 create learn-mcp-step-11-auth
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-11-auth",
+      "database_id": "69de2791-922a-4277-a0bd-403cd9276368",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Cache for per-company settings, under company-scoped keys built by
+  // tenantKey() (org:<orgId>:settings). Neon stays the source of truth.
+  //   npx wrangler kv namespace create learn-mcp-step-11-cache
+  "kv_namespaces": [{ "binding": "CACHE", "id": "4ded72eb98b94ad59195158eba17cc0d" }],
+  // One Hyperdrive config per tenant database, all on Neon branch step-11,
+  // all connecting as stockroom_app (NOBYPASSRLS), all with query caching
+  // OFF (a cache keyed on SQL text doesn't see the company setting).
+  //   HYPERDRIVE             the shared database "neondb": most companies,
+  //                          kept apart by row-level security
+  //   HYPERDRIVE_ENTERPRISE  the dedicated database "tenant_enterprise":
+  //                          one enterprise company, and no one else's rows
+  // Created with:
+  //   npx wrangler hyperdrive create <name> --connection-string="postgresql://stockroom_app:<password>@<direct host>/<database>?sslmode=require" --caching-disabled
+  // The IDs are identifiers, not secrets; the password lives in Hyperdrive.
+  // Which company uses which binding is in D1's tenant table, not here.
+  // Locally, `wrangler dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
+  // from .env (see .env.example), never a string in this file.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "670a1737e4e9471ba3c689a1a9126d4c" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "adf86ee158f04d809c5c8bab968f646b" }
+  ],
+  // Per-user state (step 11): one UserState object per signed-in user in a
+  // company, named org:<orgId>:user:<userId> by tenantObjectName(). The class
+  // lives in this Worker (src/user-state.ts, exported from src/index.ts), so
+  // the tools call it directly; /mcp itself stays stateless.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  // A Durable Object class is created by a migration. new_sqlite_classes
+  // gives each object its own SQLite storage (the recommended backend).
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }]
+}
