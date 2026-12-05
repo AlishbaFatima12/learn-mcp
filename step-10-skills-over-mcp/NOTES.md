@@ -117,7 +117,7 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 | Claude | "What does our company playbook say about sign-off for big orders?" | It quoted the two sign-off steps from the `company-playbook` skill. |
 | ChatGPT | "Do my monthly sales review for November 2026." | After the fixes below: a full review from our real data (PKR 238,100, 15 orders, top products and customers, recommendations). |
 | ChatGPT | "Show my 10 newest orders." | "Opened List orders": the **Orders table** widget, then a summary. |
-| ChatGPT | (to do) "What does our company playbook say? Show the sales target and sign-off steps." | Should use `get_company_playbook` or `load_skill`, the fallback for apps without skills. |
+| ChatGPT | "What does our company playbook say? Show the sales target and sign-off steps." | Answered through the fallback tool: target PKR 500,000, the two product terms and the two sign-off steps in order, all from Neon for this company. This is the playbook in use in an app without skills support. |
 
 ## Skipped or done by hand
 
