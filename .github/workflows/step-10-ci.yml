@@ -1,0 +1,45 @@
+# Step 9 keeps step 8's retrieval question set (book lesson 19.16): fails the build if
+# search by meaning finds fewer expected passages, or abstains less often on
+# off-topic questions, than the baseline in evals/baseline.json.
+#
+# Runs with the deterministic test embedder: no network, no Cloudflare
+# account and no secrets. The real model (bge-m3) is measured on a laptop
+# with `npm run eval:retrieval`, and its numbers are recorded in NOTES.md.
+name: step-10 CI
+
+on:
+  push:
+    paths:
+      - "step-10-skills-over-mcp/**"
+      - ".github/workflows/step-10-ci.yml"
+  pull_request:
+    paths:
+      - "step-10-skills-over-mcp/**"
+      - ".github/workflows/step-10-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-10-skills-over-mcp
+    steps:
+      - uses: actions/checkout@v4
+      # Node 24 runs the TypeScript the eval imports (src/embedding.ts,
+      # src/passages.ts) directly, so no npm install is needed.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Retrieval eval (test embedder)
+        run: node scripts/eval-retrieval.mjs --test
+      # A fresh clone must type-check without the git-ignored .dev.vars
+      # (src/secrets.d.ts declares the secrets). wrangler types needs no login.
+      # typecheck runs build:widgets first, so this also proves the React
+      # widgets build from a fresh clone.
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
