@@ -1,0 +1,90 @@
+import { Client } from "pg";
+import type { TenantContext } from "./tenant";
+
+/** A company's tier points at a database this Worker can't reach. */
+export class TenantRoutingError extends Error {}
+
+/**
+ * The tenant router (book lesson 19.7): the ONE place that turns a tenant
+ * context into a database. Shared-tier companies use the shared Hyperdrive
+ * config (tables shared with other companies, kept apart by row-level
+ * security). A dedicated company uses the Hyperdrive binding named in the
+ * tenant registry, which reaches its own Neon database.
+ *
+ * It fails closed: a dedicated company whose binding is missing gets an
+ * error, never the shared database.
+ */
+export function tenantDatabase(env: Env, tenant: Pick<TenantContext, "tier" | "databaseBinding" | "orgId">): string {
+  if (tenant.tier === "shared") return env.HYPERDRIVE.connectionString;
+  const binding = tenant.databaseBinding ?? "";
+  // Only HYPERDRIVE_* bindings, and never the shared one.
+  const target = /^HYPERDRIVE_[A-Z0-9_]+$/.test(binding)
+    ? (env as unknown as Record<string, { connectionString?: unknown } | undefined>)[binding]
+    : undefined;
+  if (typeof target?.connectionString !== "string") {
+    throw new TenantRoutingError(`Company ${tenant.orgId} is dedicated, but its database binding "${binding}" isn't configured`);
+  }
+  return target.connectionString;
+}
+
+/** forTenant on the right database for this tenant: what every tool uses. */
+export function withTenantDb<T>(env: Env, tenant: TenantContext, work: (db: Client) => Promise<T>, options: TenantOptions = {}): Promise<T> {
+  return forTenant(tenantDatabase(env, tenant), tenant.orgId, work, options);
+}
+
+export interface TenantOptions {
+  /** Read-only by default; create_order passes true. */
+  write?: boolean;
+}
+
+/**
+ * The ONE way to run queries for a company (book lesson 19.9), in whichever
+ * tenant database the router chose: the same rules in shared and dedicated
+ * databases, so the dedicated tier is a second wall, not a different code path.
+ *
+ * Opens a connection through Hyperdrive (which pools them near Neon), starts
+ * a transaction, sets the company for that transaction only, runs the tool's
+ * queries and commits. The company comes from the verified token (the
+ * caller's orgId), never from tool input, and is passed as a bind parameter.
+ *
+ * Row-level security on every business table then shows and accepts only
+ * that company's rows. Outside forTenant no company is set, so the same
+ * queries see nothing (they fail closed).
+ *
+ * The Worker connects as stockroom_app: no BYPASSRLS, can't change the
+ * schema, may only read and add orders. Reads also run READ ONLY, and every
+ * statement has a 5-second timeout.
+ */
+export async function forTenant<T>(
+  connectionString: string,
+  orgId: string,
+  work: (db: Client) => Promise<T>,
+  options: TenantOptions = {},
+): Promise<T> {
+  if (!orgId) throw new Error("forTenant needs a company");
+  const client = new Client({ connectionString });
+  let closing = false;
+  // Without a listener, a dropped connection is an unhandled error event
+  // that crashes the request. The socket also reports "closed" after our own
+  // end(), which isn't a problem, so that one isn't logged.
+  client.on("error", (error) => {
+    if (!closing) console.error("Postgres connection error:", error.message);
+  });
+  await client.connect();
+  try {
+    await client.query(options.write ? "BEGIN" : "BEGIN READ ONLY");
+    // `true` = local to this transaction, so a pooled connection never
+    // carries one company's setting into the next request.
+    await client.query("SELECT set_config('app.tenant_id', $1, true)", [orgId]);
+    await client.query("SET LOCAL statement_timeout = '5s'");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    closing = true;
+    await client.end().catch(() => {});
+  }
+}
