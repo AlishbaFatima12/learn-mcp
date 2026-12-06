@@ -1,0 +1,31 @@
+{
+  "about": "The retrieval question set (book lesson 19.16). Each company searches only its own policies (policies/<company>/). A question is 'found' when its expected document and line are among the top three passages and the search did not abstain; an off-topic question is right when the search abstains. npm run eval:retrieval reports both and fails if either drops below evals/baseline.json.",
+  "companies": ["lahore-distributors", "indus-industrial"],
+  "questions": [
+    { "company": "lahore-distributors", "question": "Can I knock 15% off the price for a regular shop?", "expect": { "document": "discounts", "line": 2 } },
+    { "company": "lahore-distributors", "question": "A brand new shop wants money off its very first order. Is that allowed?", "expect": { "document": "discounts", "line": 3 } },
+    { "company": "lahore-distributors", "question": "A shop opened a box of tea and now wants to send it back. Can they?", "expect": { "document": "returns", "line": 2 } },
+    { "company": "lahore-distributors", "question": "Can a shop that just started buying from us pay later instead of on delivery?", "expect": { "document": "credit-terms", "line": 1 } },
+    { "company": "lahore-distributors", "question": "A customer still hasn't paid a bill from six weeks ago. Can we keep delivering to them?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "company": "lahore-distributors", "question": "How many days of annual leave do our salespeople get?", "expect": "abstain" },
+
+    { "company": "indus-industrial", "question": "Can I offer a 7% discount to close a deal?", "expect": { "document": "discounts", "line": 2 } },
+    { "company": "indus-industrial", "question": "Can we give a customer a better price on hard hats?", "expect": { "document": "discounts", "line": 4 } },
+    { "company": "indus-industrial", "question": "The customer opened a drum of hydraulic oil and wants to send it back.", "expect": { "document": "returns", "line": 2 } },
+    { "company": "indus-industrial", "question": "What extra do we charge when a customer pays us late?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "company": "indus-industrial", "question": "A client wants to give back some unused boxes after three weeks. What will that cost them?", "expect": { "document": "returns", "line": 1 } },
+    { "company": "indus-industrial", "question": "Who is responsible for training our forklift drivers?", "expect": "abstain" }
+  ],
+  "products": {
+    "about": "Search by meaning versus search by words over the sample catalog (descriptions from db/migrations/0009). Reported only, to decide whether hybrid search is worth adding; the last three are product-code questions.",
+    "questions": [
+      { "need": "something to wrap pallets with", "expect": "Stretch Film Roll" },
+      { "need": "protect my workers' heads on site", "expect": "Safety Helmet" },
+      { "need": "a light drink to have after a meal", "expect": "Green Tea 25 bags" },
+      { "need": "something to wash greasy pots", "expect": "Dish Soap 500ml" },
+      { "need": "M10", "expect": "Steel Bolts M10 (box of 100)", "code": true },
+      { "need": "ISO 46", "expect": "Hydraulic Oil 20L", "code": true },
+      { "need": "950g", "expect": "Black Tea 950g", "code": true }
+    ]
+  }
+}

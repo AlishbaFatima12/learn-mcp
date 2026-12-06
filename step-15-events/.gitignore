@@ -1,0 +1,5 @@
+# Build output of npm run build:widgets
+src/widgets.generated.ts
+dist/
+src/skills.generated.ts
+*.log
