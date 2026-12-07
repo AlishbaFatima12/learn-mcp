@@ -1,0 +1,86 @@
+# Step 17 CI, on every push and pull request that touches the step:
+#
+#   checks  no secrets needed: the retrieval eval (test embedder), a typecheck
+#           from a fresh clone (which also builds the widgets), the
+#           architecture check (scripts/check-architecture.sh, the boundaries
+#           in ARCHITECTURE.md) and the eval set's fit to the tools
+#           (npm run evals:check: no model is called).
+#   tests   the whole Vitest suite in the Workers runtime, including the
+#           cross-tenant suite (test/tenancy/) and the tool contract test,
+#           on throwaway test_* databases on Neon branch step-13
+#           (scripts/test-with-branch.mjs creates and drops them). Needs three
+#           repository secrets: NEON_API_KEY, NEON_PROJECT_ID and
+#           APP_DB_PASSWORD (Settings > Secrets and variables > Actions).
+#           Without them the job fails and says so: it never skips silently.
+name: step-17 CI
+
+on:
+  push:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-ci.yml"
+  pull_request:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Node 24 runs the TypeScript the eval imports directly, before npm ci.
+      - name: Retrieval eval (test embedder)
+        run: node scripts/eval-retrieval.mjs --test
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # A fresh clone must type-check without the git-ignored .dev.vars
+      # (src/secrets.d.ts declares the secrets). wrangler types needs no login.
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Eval set fits the tools (no model called)
+        run: npm run evals:check
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # One run at a time: each run makes its own throwaway databases, and the
+    # small test compute drops connections when several suites share it.
+    concurrency:
+      group: step-17-tests
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+      APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Neon secrets
+        run: |
+          for name in NEON_API_KEY NEON_PROJECT_ID APP_DB_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set, so the tests (and the cross-tenant suite) can't run."
+              exit 1
+            fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Tests in the Workers runtime (unit, integration over MCP, cross-tenant, tool contract)
+        run: npm test

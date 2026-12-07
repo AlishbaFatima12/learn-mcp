@@ -1,0 +1,158 @@
+# Step 17: Testing, Evals and Observability
+
+Live MCP URL: https://learn-mcp-step-17.alishbafatima25.workers.dev/mcp
+
+## What this step adds
+
+A copy of the step 16 server that proves itself on every change and shows what it does once it's live.
+
+- **Structured logs for every tool call** (`src/security.ts`, in the tool gate every tool already goes through). One JSON object per call: `event: "tool_call"`, `tool`, `kind`, `orgId`, `userId`, `role`, `tier`, `client`, `outcome`, `errorType`, `durationMs`, `requestId`.
+  - It never logs tokens, arguments, results, emails or names. `logInfo` and `logError` now write one JSON object per line, still redacted.
+  - **Step 16 follow-up:** a refused confirmation now logs the codec's reason as `errorType` (`confirmation_bind`, `confirmation_expired`, `confirmation_mac` or `confirmation_malformed`). Next time ChatGPT's two-call token is refused, the log says why. The audit entry keeps its step 16 shape.
+  - A tool that throws still gets its log line and audit entry (`errorType: exception_<ErrorClass>`).
+- **Traces** (`src/observability.ts`, `withSpan`, on the runtime's `tracing.enterSpan`). Logs and traces are turned on in `wrangler.jsonc`, with every request sampled. The custom spans are:
+  - `mcp.tool <name>`, one per tool call;
+  - `neon.connect` and `neon.transaction`, for each tenant transaction;
+  - `queue.send order-imports`, `queue.send events` and `queue.consume <queue>`;
+  - `workflow.create sales-report`.
+
+  Span attributes hold only IDs, counts and outcomes.
+- **`OBSERVABILITY.md`**: what is recorded, and where to look in the Cloudflare dashboard for each kind of problem.
+- **New tests**, run in the Workers runtime by Cloudflare's Vitest plugin like the rest:
+  - `test/observability.test.ts` (8 tests). There is one log line per call, with the right fields. No token, email or argument appears in it. It covers refusal reasons, `forbidden` and `confirm_asked`, and the span helper.
+  - `test/tools-contract.test.ts` (2 tests). `tools/list` must equal `evals/tools.snapshot.json`, so a reworded description fails the build until the snapshot is updated on purpose. Every eval case must name a real tool, real argument names and that tool's widget.
+- **Evals** (`evals/`):
+  - `tool-choice.json` holds 30 realistic prompts from managers and staff. Each has the expected tool, the arguments that matter and the expected widget, plus `also_ok` and `connector` flags.
+  - `npm run evals` (`scripts/run-evals.mjs`) runs in two parts, with the Anthropic SDK. Part 1 is choice-only: the real tool definitions go to the Messages API, and the script reads the `tool_use` block. Part 2 is a read-only run through the MCP connector, with an allowlist of only the `readOnlyHint` tools, and it reads `mcp_tool_use` and `mcp_tool_result`. It writes `results-auto.md`.
+  - `npm run evals:check` checks the eval set against the tools without calling a model. CI runs it.
+  - `results-manual.md` is the sheet for the manual pass (30 prompts × Claude and ChatGPT, first and final).
+  - `TOOL-REVIEW.md` lists 7 overlap proposals across the whole tool set, for me to decide. Nothing is changed yet.
+- **`ARCHITECTURE.md` and `scripts/check-architecture.sh`**: twelve boundaries (A1 to A12). Nine of them are checked by 13 searches that fail the build, naming the rule, file and line. The other three are checked by tests. The check fails closed: a missing folder, a failed grep, or a rule whose search no longer matches its own allowed file all stop it.
+- **CI** (`.github/workflows/step-17-ci.yml`), on every push:
+  - a `checks` job: the retrieval eval, the architecture check, the typecheck from a fresh clone, and `evals:check`;
+  - a `tests` job: the whole suite, including the cross-tenant suite and the tool contract test.
+
+### The architecture check's deliberate failure
+
+I added `import { Client as RawClient } from "pg";` to `src/sales.ts` (a tool module) without committing it, and ran `bash scripts/check-architecture.sh`:
+
+```text
+FAIL [A1 only src/db.ts imports the database driver] src/sales.ts:2: import { Client as RawClient } from "pg"; // DELIBERATE: crosses rule A1 (undone below)
+Architecture check FAILED: 1 line(s) cross a boundary in ARCHITECTURE.md.
+Move the code behind the module the rule allows. If the rule itself is wrong, change ARCHITECTURE.md and this script in a separate commit, reviewed on its own.
+exit 1
+```
+
+Then I undid the edit (`src/sales.ts` is identical to step 16's again), and the check passed: "Architecture check passed: 13 searches, 0 lines cross a boundary in ARCHITECTURE.md."
+
+**The first run failed on code I hadn't changed**, and I decided the rule was wrong both times, not the code:
+- **A2 (transactions):** it flagged `ROLLBACK TO SAVEPOINT import_line` in `src/imports.ts`. That runs inside the transaction `forTenant` already opened, with the company set, so it can't start a transaction without the tenant. I narrowed A2 to allow `SAVEPOINT` / `ROLLBACK TO SAVEPOINT`.
+- **A8 (console):** it flagged `src/widgets.generated.ts`, the git-ignored bundle of the React widgets. The check now skips `*.generated.ts` build output.
+
+## Tenant isolation
+
+- **The cross-tenant suite** (`test/tenancy/`, plus `test/security.test.ts` and `test/hardening.test.ts`) is unchanged from step 16 and now runs in CI on every push, in the `tests` job. It covers a shared company and a dedicated (enterprise) company on their own databases.
+- **The architecture check** guards the isolation boundaries on every push:
+  - only `src/db.ts` opens a transaction, sets `app.tenant_id` or loads the driver;
+  - Durable Object names come only from `tenantObjectName()`;
+  - KV is used only by `src/settings.ts`;
+  - no tool input schema takes a company or user ID.
+- **Logs and spans** carry `orgId`, so a problem can be filtered to one company, but never another company's data. The log test proves a call's line has no token, email or arguments.
+
+## Run, test, deploy
+
+```bash
+npm ci
+cp .dev.vars.example .dev.vars    # then set BETTER_AUTH_SECRET and CONFIRM_STATE_KEY
+cp .env.example .env              # NEON_PROJECT_ID, APP_DB_PASSWORD, local Hyperdrive strings (stockroom_app on step-13)
+npm run typecheck
+npm run check:architecture        # the boundaries in ARCHITECTURE.md
+npm run evals:check               # the eval set fits the tools (no model called)
+npm test                          # throwaway test_* databases on step-13, every test, databases dropped
+npm run evals                     # optional: Claude API credentials needed, costs a little
+npm run dev
+```
+
+Deploy: `npm run deploy`, done 7 December 2026 (version `f158e395`).
+- **Checks:**
+  - `/` returns 200, and `/mcp` without a token returns 401 with a `WWW-Authenticate` header pointing at the protected-resource metadata.
+  - Both discovery documents return 200: `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server/api/auth`.
+  - The D1 has the copied accounts: 2 users, 2 members, 2 companies and 1 tenant row.
+- **Secrets:** `BETTER_AUTH_SECRET` and `CONFIRM_STATE_KEY` are set with `wrangler secret put`.
+- **Why the deploy kept failing:** from this machine, IPv6 connections to Cloudflare time out while IPv4 works. Wrangler failed with "fetch failed" eleven times until I ran it with `NODE_OPTIONS=--dns-result-order=ipv4first`. That is probably also why the Neon API "could not be reached" in step 16.
+
+Tests:
+- `npm run typecheck` is clean.
+- `npm run check:architecture` passes: 13 searches, 0 crossings.
+- `npm run evals:check` passes: 30 cases fit 32 tools.
+- **Full `npm test` on 7 December 2026:** 16 files and 205 tests, all passed, in 18 minutes (1,075 s). This is step 16's 195 tests plus the 10 new ones in `test/observability.test.ts` and `test/tools-contract.test.ts`. It ran on throwaway databases `test_20261207104440` and `test_dedicated_20261207104440` on branch `step-13`, and both were dropped at the end.
+- **No dropped Neon connection this time,** so there was no rerun. The run used `NODE_OPTIONS=--dns-result-order=ipv4first` (see Deploy below).
+
+Resources of this step only:
+- D1 `learn-mcp-step-17-auth`: the auth migrations, plus the sign-in accounts copied from step 16
+- KV `learn-mcp-step-17-cache`
+- Hyperdrive `learn-mcp-step-17` and `learn-mcp-step-17-enterprise` (query caching off), on Neon branch `step-13`
+- Queues `learn-mcp-step-17-order-imports`, `learn-mcp-step-17-order-imports-dlq`, `learn-mcp-step-17-events` and `learn-mcp-step-17-events-dlq`
+- Workflow `learn-mcp-step-17-sales-report`
+- Rate-limit binding `TOOL_CALLS` (namespace 1017)
+- Secrets `BETTER_AUTH_SECRET` and `CONFIRM_STATE_KEY`
+- Workers Logs and traces on (`observability` in `wrangler.jsonc`)
+- CI: `.github/workflows/step-17-ci.yml`
+
+## Live test
+
+I typed these in each client, connected to the live URL above. The screenshots `claude.png` and `chatgpt.png` show the chats, the passing CI, the eval results and a trace.
+
+| Client | Prompt | What showed |
+| --- | --- | --- |
+| Claude | How did we do in March 2026? Show me sales by product. | Three sales charts (by month, by product, by customer) and the March orders table. PKR 312,050 from 13 orders and 250 units, 1% up on February and PKR 187,950 short of the PKR 500,000 target. Sella Rice 10kg led with PKR 93,600. |
+| Claude | List the latest orders from Test Shop. | `list_orders` twice ("Test Shop", then "Test"): no orders match. It named the real March customers and offered another search. |
+| Claude | I need to place an order for a shop. Open the order form for me. | The order form widget, with the 11 customers and 16 products. Afterwards I placed order SO-1401 (Karachi Foods, PKR 1,620) through it. |
+| Claude | Generate a sales report for the 18 months up to the end of 2026, and let me know when it's done. | It asked which period first, because reports start on 1 January, and I picked Jan 2025 to Dec 2026. `generate_sales_report` ran as a task, and the card showed PKR 5,497,820, 401 orders and 3,730 units, awaiting approval. It also pointed out that November 2026 (PKR 2,445,120) looks wrong. |
+| Claude | What's new since this morning? Did I miss anything? | `list_recent_events`, then today's orders: SO-1401, plus the report waiting for approval. It said I'm not subscribed to alerts. |
+| ChatGPT | How did we do in March 2026? Show me sales by product. | `get_sales_summary` ran, but the widget "timed out". ChatGPT drew its own chart and table with the same figures (PKR 312,050, 13 orders, 250 units). |
+| ChatGPT | List the latest orders from Test Shop. | `list_orders`: no matching orders, and it asked whether the name is right. |
+| ChatGPT | I need to place an order for a shop. Open the order form for me. | The first time, the widget timed out. Asked again in the same chat, the order form opened. |
+| ChatGPT | Generate a sales report for the 18 months up to the end of 2026, and let me know when it's done. | No tool call. It planned a report from 1 July 2025 and asked me to confirm. This is the same miss as the automated eval. |
+| ChatGPT | What's new since this morning? Did I miss anything? | Recent events: "None received", and no subscriptions. It listed my pending items and suggested turning on alerts. |
+| ChatGPT | What's the biggest discount I'm allowed to give a customer? | Up to 10% on my own, more only with the Sales Manager's written approval, and an extra 2% for 50 or more cartons. It cited the discount policy lines 1, 2 and 4. |
+
+What this shows:
+- **Tool choice:** both apps picked the right tool for most prompts, as in the automated run (27 of 30).
+- **The overlapping report tools:** "18 months … let me know when it's done" is the weak spot in every run. The automated eval and ChatGPT both stopped to ask instead of starting the task. Claude asked too, then used `generate_sales_report`. Merging `start_sales_report` into `generate_sales_report` (proposal 2 in `evals/TOOL-REVIEW.md`) is the fix to try first.
+- **ChatGPT widgets:** two widgets timed out in ChatGPT although the tool answered, and one worked on a retry. Claude showed every widget. Watching the widget load time in the traces is a follow-up.
+- **Not typed:** the discount question in Claude.
+- **Real data changed:** order SO-1401 was placed for real on the live data through the order form.
+
+## Skipped or done by hand
+
+- **Automated eval, part 1 only (7 December 2026):** `npm run evals` with `claude-opus-5-5`, about 360,000 input tokens. 27 of 30 passed (`evals/results-auto.md`). The three misses:
+  - `best-customers` ("five best customers by revenue"): it chose `list_orders` instead of `get_sales_summary` grouped by customer. This is a real gap: the summary tool's description doesn't say it can rank customers.
+  - `submit-draft`: it chose `view_draft` first. That's a cautious first step before submitting, and the script only scores the first call, so I count it as acceptable.
+  - `long-report-task`: it called no tool and asked a question, because `start_sales_report` and `generate_sales_report` overlap. This is proposal 2 in `evals/TOOL-REVIEW.md`, so the eval confirms it.
+  - Part 2 (through the MCP connector) didn't run: it needs an access token for a test user of the live server, in `EVAL_MCP_TOKEN`. The manual check in both apps covers it.
+- **Tool set changes:** `evals/TOOL-REVIEW.md` proposes 7 changes. None was made; each is mine to decide after the manual pass.
+- **Architecture rules:** proposed from what the code does today (`ARCHITECTURE.md`). They are mine to confirm rule by rule. The two first-run decisions (A2 savepoints, generated files) are recorded above.
+- **CI secrets:** the `tests` job needs three repository secrets: `NEON_API_KEY`, `NEON_PROJECT_ID` and `APP_DB_PASSWORD` (Settings > Secrets and variables > Actions). Without them the job fails and says why.
+- **No Neon branch `step-17`.** The project has all 10 of the free plan's branches. Step 17 adds no Neon migration, so, like steps 14 to 16, its Hyperdrive configs point at branch `step-13`, and `npm test` uses throwaway `test_*` databases there.
+- **Upgraded Wrangler 4.170.0 to 4.171.1 and `@cloudflare/vitest-plugin` 1.10.2 to 1.10.4.** The older runtime only accepted compatibility dates up to 2026-12-06, and this step's date is 2026-12-07. Also added `@anthropic-ai/sdk` 1.17.0 for the eval script. All three are pinned.
+- **Done outside the code:**
+  - The sign-in accounts (user, account, organization, member and tenant tables) were copied from `learn-mcp-step-16-auth` into `learn-mcp-step-17-auth` with `wrangler d1 export --no-schema` and `d1 execute --remote`. The dump file was deleted afterwards.
+  - `BETTER_AUTH_SECRET` and `CONFIRM_STATE_KEY` were generated fresh and set with `wrangler secret put`.
+  - The Cloudflare API dropped several times from this machine ("fetch failed"), so resource creation and the deploy were retried.
+- **Dashboard tour:** the logs, a trace and the metrics are viewed in the Cloudflare dashboard after the live tool calls, not by code.
+- After deploying, connect the step 17 URL as a new app in Claude and ChatGPT (or click **Refresh tools**), and start a new chat.
+
+## Reflection
+
+- **What I learned:**
+  - Tests prove the code does what I meant. Evals prove the model picks the right tool from my descriptions.
+  - A snapshot of `tools/list` makes a wording change a decision I make on purpose, not an accident.
+  - An eval of 30 prompts found the same weak spot (the two report tools) that I then saw in ChatGPT.
+- **What was hard, and how I got past it:**
+  - Every Wrangler and Neon call from my machine kept failing with "fetch failed" or "could not reach".
+  - I worked out that IPv6 to Cloudflare and Neon times out from my connection. Running the tools with `NODE_OPTIONS=--dns-result-order=ipv4first` fixed it, and the full test run then passed.
+- **What I will learn next on my own:**
+  - how to run part 2 of the eval through the MCP connector with a test user's token;
+  - how to read widget load times in the traces, to find out why ChatGPT's widgets time out;
+  - which tool-review proposals to apply, measured by rerunning the eval.
