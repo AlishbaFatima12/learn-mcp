@@ -85,6 +85,7 @@ Tests:
 - `npm run typecheck` is clean.
 - `npm run check:architecture` passes: 13 searches, 0 crossings.
 - `npm run evals:check` passes: 30 cases fit 32 tools.
+- **CI on GitHub** (`step-17 CI` run #1, commit `2928768`, 7 December 2026): both the `checks` job and the `tests` job passed. That's 16 test files and 205 tests, in 27 minutes 28 seconds (`ci.png`).
 - **Full `npm test` on 7 December 2026:** 16 files and 205 tests, all passed, in 18 minutes (1,075 s). This is step 16's 195 tests plus the 10 new ones in `test/observability.test.ts` and `test/tools-contract.test.ts`. It ran on throwaway databases `test_20261207104440` and `test_dedicated_20261207104440` on branch `step-13`, and both were dropped at the end.
 - **No dropped Neon connection this time,** so there was no rerun. The run used `NODE_OPTIONS=--dns-result-order=ipv4first` (see Deploy below).
 
@@ -101,7 +102,7 @@ Resources of this step only:
 
 ## Live test
 
-I typed these in each client, connected to the live URL above. The screenshots `claude.png` and `chatgpt.png` show the chats, the passing CI, the eval results and a trace.
+I typed these in each client, connected to the live URL above. The screenshots `claude.png` and `chatgpt.png` show the two chats. `ci.png` shows the passing CI run, `evals.png` the automated eval results, and `trace.png` the Cloudflare trace of Claude's `get_report_status` call. That trace runs from the POST to `/mcp` through the D1 role check, the `mcp.tool get_report_status` span, the Neon transaction, the Workflow status RPC and the audit write to the Durable Object.
 
 | Client | Prompt | What showed |
 | --- | --- | --- |
