@@ -154,6 +154,6 @@ I typed these in each client, connected to the production URL above, following `
 
 ## Reflection
 
-- **What I learned:**
-- **What was hard, and how I got past it:**
-- **What I will learn next on my own:**
+- **What I learned:** In step 18 we used 3 environments, dev, staging and production, each with its own database, sign-in and secrets, and a GitHub pipeline for deploying to staging and production. We tested the security of user A and user B.
+- **What was hard, and how I got past it:** The hardest part was the pipeline: it failed 3 times because of missing secrets and security. I fixed it by putting the secrets and tokens in correctly and adding credit.
+- **What I will learn next on my own:** Next I will learn to create a dashboard for orders and to manage security.
