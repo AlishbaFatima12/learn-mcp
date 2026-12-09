@@ -1,0 +1,6 @@
+{
+  "about": "The release gate (scripts/staging-gate.mjs) blocks production when a run on staging passes fewer cases than this. Change it only on purpose, in its own commit, after a reviewed eval run (RELEASE.md).",
+  "model": "claude-opus-5-5",
+  "choice": { "passed": 27, "total": 30, "from": "step 17 run, 7 December 2026 (evals/results-auto.md)" },
+  "connector": null
+}

@@ -1,0 +1,142 @@
+# Step 19 CI/CD. On every push and pull request that touches the step:
+#
+#   checks  no secrets needed: the retrieval eval (test embedder), the
+#           architecture check (now with A13, no widget sets raw HTML, and A14,
+#           widgets reach the server only through the host), a typecheck from a
+#           fresh clone, and both eval sets' fit to the tools (the step 17 set
+#           and the 20 dashboard intents; no model called).
+#   tests   the whole Vitest suite in the Workers runtime, including the
+#           cross-tenant suite (test/tenancy/, with the dashboard's cases) and
+#           test/dashboard.test.ts, on throwaway test_* databases on Neon branch
+#           step-13.
+#
+# Then, only for a push to main:
+#
+#   deploy-production  needs checks and tests AND a person's approval: it runs
+#                      in the GitHub environment "production", whose required
+#                      reviewer must click Approve. Migrates the sign-in D1 and
+#                      step 19's own Neon databases (step19, step19_enterprise),
+#                      deploys learn-mcp-step-19 tagged with the package.json
+#                      version, then smoke-checks it. Step 19 is one production
+#                      Worker; step 18 proved the staging path.
+#
+# Repository secrets (already set for step 18): NEON_API_KEY, NEON_PROJECT_ID,
+# APP_DB_PASSWORD, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# A job whose secret is missing fails and says which: it never skips silently.
+name: step-19 CI/CD
+
+on:
+  push:
+    paths:
+      - "step-19-generative-ui-dashboard/**"
+      - ".github/workflows/step-19-ci.yml"
+  pull_request:
+    paths:
+      - "step-19-generative-ui-dashboard/**"
+      - ".github/workflows/step-19-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-19-generative-ui-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Node 24 runs the TypeScript the eval imports directly, before npm ci.
+      - name: Retrieval eval (test embedder)
+        run: node scripts/eval-retrieval.mjs --test
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # A fresh clone must type-check without the git-ignored .dev.vars
+      # (src/secrets.d.ts declares the secrets). wrangler types needs no login.
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Eval set fits the tools (no model called)
+        run: npm run evals:check
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # One run at a time: each run makes its own throwaway databases, and the
+    # small test compute drops connections when several suites share it.
+    concurrency:
+      group: neon-step-13-tests
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-19-generative-ui-dashboard
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+      APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Neon secrets
+        run: |
+          for name in NEON_API_KEY NEON_PROJECT_ID APP_DB_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set, so the tests (and the cross-tenant suite) can't run."
+              exit 1
+            fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Tests in the Workers runtime (unit, integration over MCP, cross-tenant, tool contract)
+        run: npm test
+
+  deploy-production:
+    needs: [checks, tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The manual approval: this environment's required reviewer must approve
+    # before the job starts (Settings > Environments > production).
+    environment:
+      name: production
+      url: https://learn-mcp-step-19.alishbafatima25.workers.dev
+    concurrency:
+      group: step-19-release-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-19-generative-ui-dashboard
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Cloudflare and Neon secrets
+        run: |
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEON_API_KEY NEON_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set, so production can't be deployed."; exit 1; fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # Schema first, code second: a new column exists before the code that reads it.
+      - name: Migrate the sign-in D1
+        run: npm run db:auth:migrate
+      - name: Migrate step 19's Neon databases
+        run: npm run db:migrate:env -- production
+      - name: Deploy, tagged with the version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          npm run build
+          npx wrangler deploy --tag "$VERSION" --message "$VERSION commit ${GITHUB_SHA::7}"
+      - name: Smoke check
+        run: npm run smoke -- production

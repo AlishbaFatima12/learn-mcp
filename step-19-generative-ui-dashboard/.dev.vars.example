@@ -1,0 +1,25 @@
+# Copy to .dev.vars for `npm run dev`. Never commit .dev.vars.
+# The deployed Worker has its OWN secrets (different values), set once with
+#   npx wrangler secret put BETTER_AUTH_SECRET
+#   npx wrangler secret put CONFIRM_STATE_KEY
+# Generate a secret with: npx auth secret   (or any 32+ random characters)
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Your local Worker's URL while developing.
+BETTER_AUTH_URL=http://localhost:8787
+# No database URL here: the Worker reaches Neon only through its Hyperdrive
+# bindings (HYPERDRIVE, HYPERDRIVE_ENTERPRISE). For `npm run dev`, Wrangler
+# reads each binding's local stand-in,
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>, from .env (see .env.example).
+# Step 16: seals the confirmations of destructive tools (HMAC). 32+ random bytes:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# In production: npx wrangler secret put CONFIRM_STATE_KEY
+CONFIRM_STATE_KEY=replace-with-32-or-more-random-characters
+# Step 17, optional: `npm run evals` calls the Claude API (costs a little per run).
+# Use `ant auth login` instead of a key if you can. Never commit a real key.
+# ANTHROPIC_API_KEY=replace-with-your-key
+# EVAL_MODEL=claude-opus-5-5
+# Part 2 of the evals (the MCP connector) runs only with both of these: the
+# live /mcp URL and an access token for a TEST user of that server.
+# Step 19: npm run check:live sets these two itself (a new, empty test user).
+# EVAL_MCP_URL=https://learn-mcp-step-19.<your-subdomain>.workers.dev/mcp
+# EVAL_MCP_TOKEN=replace-with-a-test-user-access-token
