@@ -1,8 +1,8 @@
 # Automated eval results
 
-Written by `npm run evals` on 2026-12-07T15:38:26.881Z. Model `claude-opus-5-5`. Tool definitions from evals/tools.snapshot.json (tools/list in the test runtime).
+Written by `npm run evals` on 2026-12-09T16:11:37.050Z. Model `claude-opus-5-5`. Tool definitions from tools/list on https://learn-mcp-step-17.alishbafatima25.workers.dev/mcp.
 
-## Part 1: choice only (27 of 30 passed)
+## Part 1: choice only (28 of 30 passed)
 
 Claude saw the tool definitions and each prompt; nothing ran. `args` lists expected arguments it got wrong; `widget` is the chosen tool's widget.
 
@@ -10,7 +10,7 @@ Claude saw the tool definitions and each prompt; nothing ran. `args` lists expec
 | --- | --- | --- | --- | --- | --- |
 | sales-by-product-march | get_sales_summary | get_sales_summary | ok | ui://stockroom/sales-chart.html | true |
 | monthly-revenue | get_sales_summary | get_sales_summary | ok | ui://stockroom/sales-chart.html | true |
-| best-customers | get_sales_summary | list_orders | group_by=undefined | ui://stockroom/orders-table.html | false |
+| best-customers | get_sales_summary | answer_business_question | group_by=undefined |  | true |
 | orders-for-customer | list_orders | list_orders | ok | ui://stockroom/orders-table.html | true |
 | orders-with-product | list_orders | list_orders | ok | ui://stockroom/orders-table.html | true |
 | one-order | get_order | get_order | ok |  | true |
@@ -39,6 +39,26 @@ Claude saw the tool definitions and each prompt; nothing ran. `args` lists expec
 | list-members | list_company_members | list_company_members | ok |  | true |
 | playbook-target | get_company_playbook | get_company_playbook | ok |  | true |
 
-## Part 2: through the MCP connector
+## Part 2: through the MCP connector (12 of 17 passed)
 
-Not run: set EVAL_MCP_URL and EVAL_MCP_TOKEN (an access token for a test user of the live server) to run it.
+The live server was attached with only its read-only tools enabled. `ran` is whether the server answered without an error. No widgets here: see the manual pass.
+
+| id | expected | chosen | args | ran | pass |
+| --- | --- | --- | --- | --- | --- |
+| sales-by-product-march | get_sales_summary | get_sales_summary | ok | ok | true |
+| monthly-revenue | get_sales_summary | get_sales_summary | ok | ok | true |
+| best-customers | get_sales_summary | list_orders | group_by=undefined | ok | false |
+| orders-for-customer | list_orders | list_orders | ok | ok | true |
+| orders-with-product | list_orders | list_orders | ok | ok | true |
+| one-order | get_order | get_order | ok | error | false |
+| view-draft | view_draft | view_draft | ok | ok | true |
+| import-status | get_import_status | get_import_status | ok | error | false |
+| report-status | get_report_status | get_report_status | ok | error | false |
+| whats-new | list_recent_events | list_recent_events | ok | ok | true |
+| discount-policy | search_sales_policy | search_sales_policy | ok | ok | true |
+| find-tea-products | find_products | find_products | ok | ok | true |
+| inactive-customers | answer_business_question | answer_business_question | ok | error | false |
+| describe-schema | describe_schema | describe_schema | ok | ok | true |
+| company-settings | get_company_settings | get_company_settings | ok | ok | true |
+| list-members | list_company_members | list_company_members | ok | ok | true |
+| playbook-target | get_company_playbook | get_company_playbook | ok | ok | true |
