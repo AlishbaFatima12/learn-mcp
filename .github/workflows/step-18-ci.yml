@@ -1,0 +1,224 @@
+# Step 18 CI/CD. On every push and pull request that touches the step:
+#
+#   checks  no secrets needed: the retrieval eval (test embedder), the
+#           architecture check, a typecheck from a fresh clone and the eval
+#           set's fit to the tools (no model called). As in step 17.
+#   tests   the whole Vitest suite in the Workers runtime, including the
+#           cross-tenant suite (test/tenancy/), on throwaway test_* databases
+#           on Neon branch step-13. As in step 17.
+#
+# Then, only for a push to main, the release, one job after the other:
+#
+#   deploy-staging     needs checks and tests. Migrates staging's D1 and Neon
+#                      databases, deploys learn-mcp-step-18-staging tagged
+#                      with the package.json version, then smoke-checks it.
+#   staging-gate       the release gate against the deployed staging Worker
+#                      (scripts/staging-gate.mjs): a cross-tenant check over
+#                      the real /mcp with two new users in two companies, a
+#                      check that production refuses a staging token, then the
+#                      step 17 eval (Claude API) against staging. It fails if
+#                      fewer eval cases pass than evals/eval-baseline.json.
+#   deploy-production  needs the gate AND a person's approval: it runs in the
+#                      GitHub environment "production", whose required
+#                      reviewer must click Approve. Then the same migrate,
+#                      deploy and smoke check as staging, for learn-mcp-step-18.
+#
+# Set up by hand once (Settings of the fork), see NOTES.md:
+#   Secrets and variables > Actions > Repository secrets:
+#     NEON_API_KEY, NEON_PROJECT_ID, APP_DB_PASSWORD   (already there, step 17)
+#     CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY   (new)
+#   Environments: "production" with yourself as a required reviewer
+#   ("staging" is created by the first run; it needs no rule).
+# A job whose secret is missing fails and says which: it never skips silently.
+name: step-18 CI/CD
+
+on:
+  push:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Node 24 runs the TypeScript the eval imports directly, before npm ci.
+      - name: Retrieval eval (test embedder)
+        run: node scripts/eval-retrieval.mjs --test
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # A fresh clone must type-check without the git-ignored .dev.vars
+      # (src/secrets.d.ts declares the secrets). wrangler types needs no login.
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Eval set fits the tools (no model called)
+        run: npm run evals:check
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # One run at a time: each run makes its own throwaway databases, and the
+    # small test compute drops connections when several suites share it.
+    concurrency:
+      group: step-18-tests
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+      APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Neon secrets
+        run: |
+          for name in NEON_API_KEY NEON_PROJECT_ID APP_DB_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set, so the tests (and the cross-tenant suite) can't run."
+              exit 1
+            fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Tests in the Workers runtime (unit, integration over MCP, cross-tenant, tool contract)
+        run: npm test
+
+  deploy-staging:
+    needs: [checks, tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.alishbafatima25.workers.dev
+    # One release at a time, and never cancel one half way.
+    concurrency:
+      group: step-18-release-staging
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Cloudflare and Neon secrets
+        run: |
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEON_API_KEY NEON_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set, so staging can't be deployed."; exit 1; fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # Schema first, code second: a new column exists before the code that reads it.
+      - name: Migrate staging's sign-in D1
+        run: npx wrangler d1 migrations apply DB --remote --env staging
+      - name: Migrate staging's Neon databases
+        run: npm run db:migrate:env -- staging
+      - name: Deploy staging, tagged with the version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          npm run build
+          npx wrangler deploy --env staging --tag "$VERSION" --message "$VERSION commit ${GITHUB_SHA::7}"
+      - name: Smoke check staging
+        run: npm run smoke -- staging
+
+  staging-gate:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: step-18-release-staging-gate
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Neon and Anthropic secrets
+        run: |
+          for name in NEON_API_KEY NEON_PROJECT_ID ANTHROPIC_API_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set, so the release gate can't run and production stays blocked."; exit 1; fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Release gate on staging (cross-tenant check, then the evals against the baseline)
+        run: npm run gate:staging
+      - name: Keep the eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-18-eval-results
+          path: |
+            step-18-deploy-and-test/evals/results-auto.md
+            step-18-deploy-and-test/evals/results-auto.json
+          if-no-files-found: ignore
+
+  deploy-production:
+    needs: staging-gate
+    runs-on: ubuntu-latest
+    # The manual approval: this environment's required reviewer must approve
+    # before the job starts (Settings > Environments > production).
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.alishbafatima25.workers.dev
+    concurrency:
+      group: step-18-release-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Migrate production's sign-in D1
+        run: npx wrangler d1 migrations apply DB --remote --env production
+      - name: Migrate production's Neon databases
+        run: npm run db:migrate:env -- production
+      - name: Deploy production, tagged with the version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          npm run build
+          npx wrangler deploy --env production --tag "$VERSION" --message "$VERSION commit ${GITHUB_SHA::7}"
+      - name: Smoke check production
+        run: npm run smoke -- production
