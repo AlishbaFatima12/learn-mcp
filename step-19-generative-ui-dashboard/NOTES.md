@@ -107,7 +107,9 @@ I typed these myself in each client, connected to the URL above, in a new chat. 
 | Claude | Give me my morning overview: the key numbers, the monthly trend and the latest orders. | `show_sales_dashboard` opened the **dashboard**, "Morning overview", with three panels: key numbers (the last 30 days compared with the 30 before), revenue by month, and the latest orders. |
 | Claude | Who are my top customers and best-selling products this year? | `show_sales_dashboard` again, with a **different layout**: top customers and top products for 2026. |
 | Claude | What's still pending for me? My draft order and my imports. | The dashboard with the draft and imports panels: no open draft, and the three imports of 6 December finished. Claude spotted that two 120-row imports on the same day may be the same file imported twice, which would double-count November. |
-| ChatGPT | | |
+| ChatGPT | How did we do last quarter? | One prompt opened **three widgets**: `get_sales_kpis` (the **KPI card**, the same figures as in Claude: PKR 873,620, up 5.7%, 35 orders), `get_sales_summary` (the **sales chart**, April to September) and `show_sales_dashboard` (a **dashboard**, "Q3 2026 review", with top products and top customers). ChatGPT then wrote its own report in the chat, using the same numbers. |
+
+**What I noticed about ChatGPT:** its own report called the data "Karachi Foods company data". Karachi Foods is a customer, not my company (Lahore Distributors). The widgets themselves were right, because they show only what the server returns. So the model's prose can be wrong even when the server's data is right, and the widgets are the source to trust. `chatgpt-2.png` shows the sales chart and that report.
 | ChatGPT | | |
 
 ## Evaluation
