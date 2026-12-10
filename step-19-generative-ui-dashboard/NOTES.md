@@ -42,6 +42,7 @@ A copy of the step 18 server where the screen follows what the user asks. Nobody
 - **CI** (`.github/workflows/step-19-ci.yml`):
   - on every push: `checks` (retrieval eval, architecture, typecheck, both eval sets fit the tools) and `tests` (the whole suite, cross-tenant included);
   - on a push to `main`: `deploy-production`, which waits for my approval in the `production` environment, then migrates, deploys tagged `v1.2.0` and smoke-checks.
+  - The first run (9 December) was cancelled before production. On 10 December the tests job got 60 minutes instead of 45 (the suite takes about 35 to 45 minutes on the free Neon compute), and [run 48560815605](https://github.com/AlishbaFatima12/learn-mcp/actions/runs/48560815605) passed: checks, the full suite, then deploy-production after I approved it. Afterwards `/` returned 200 and `/mcp` without a token 401.
 
 ## The dashboard design: ten intents
 
