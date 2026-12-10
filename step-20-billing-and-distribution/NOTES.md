@@ -146,7 +146,7 @@ Screenshots: `claude.png`, `claude-2.png`, `claude-3.png`, `claude-4.png`, `chat
 
 For context: I run Paddle in production for my own product, Beepsme. Paddle is a merchant of record: it sells to the customer itself and handles sales tax and VAT. Stripe is a payment processor: the seller stays responsible for tax, unless it adds Stripe Tax. The bootcamp's stack names Stripe test mode for step 20.
 
-<!-- My own paragraph on why Stripe here, when I use Paddle for Beepsme: -->
+**My Paddle experience with Beepsme:** for Beepsme I set up Paddle's test mode myself. I added all the prices, made test runs of the checkout, and then checked in practice that the payments were authenticated before going live. Here I used Stripe test mode because the bootcamp names it for step 20; the steps were the same: prices first, test payments, then check that only a verified payment changes the plan.
 
 ## Reflection
 
