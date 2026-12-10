@@ -58,6 +58,12 @@ The test sends **20 concurrent `greet` calls** with different names and checks t
 3. **`400 Mcp-Method header is absent`.** The spec's routing headers (SEP-2243) must match the body: `Mcp-Method: tools/call` and `Mcp-Name: <tool name>`. Load balancers and gateways can then route or block by tool without reading the body.
 4. **Type error on `worker.fetch(new Request(...))`.** The Worker's `fetch` expects an *incoming* request with Cloudflare's `cf` fields, so the test uses `Request<unknown, IncomingRequestCfProperties>`.
 
+## Reflection
+
+- **What I learned:** How a remote MCP server works with no handshake: every request carries its own protocol version and routing headers, and the server is built fresh for each request (the fixes are listed above).
+- **What was hard, and how I got past it:** In step 1, I found it hard to connect the MCP server to Claude and ChatGPT. I got past it by fixing the errors one at a time (listed above) until both clients called `greet` and `get_time`.
+- **What I will learn next on my own:** Next I will learn how to design good tools (step 2).
+
 ## Checklist
 
 - [x] Code in `step-01-hello-world/`, type-check and tests pass

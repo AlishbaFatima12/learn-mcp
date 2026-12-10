@@ -88,6 +88,12 @@ npm run deploy
 - Still no sign-in: anyone with the URL shares one notebook (fixed in step 04).
 - `resources/list` shows the first 50 notes only; `list_notes` pages through all of them.
 
+## Reflection
+
+- **What I learned:** MCP has three primitives, each controlled by someone different: tools by the model, resources by the app, and prompts by the user.
+- **What was hard, and how I got past it:** In step 3, I found it difficult to connect companies: every user still shared the same notes. I got past it by writing it down as a known limit, because step 4 adds sign-in and companies so each company's notes stay separate.
+- **What I will learn next on my own:** Next I will learn sign-in with Better Auth, and companies (tenants) with roles (step 4).
+
 ## Checklist
 
 - [x] Code in `step-03-resources-and-prompts/`, type-check and 9 tests pass

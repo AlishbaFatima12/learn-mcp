@@ -108,9 +108,9 @@ I typed these myself in each client, connected to the URL above, in a new chat. 
 | Claude | Who are my top customers and best-selling products this year? | `show_sales_dashboard` again, with a **different layout**: top customers and top products for 2026. |
 | Claude | What's still pending for me? My draft order and my imports. | The dashboard with the draft and imports panels: no open draft, and the three imports of 6 December finished. Claude spotted that two 120-row imports on the same day may be the same file imported twice, which would double-count November. |
 | ChatGPT | How did we do last quarter? | One prompt opened **three widgets**: `get_sales_kpis` (the **KPI card**, the same figures as in Claude: PKR 873,620, up 5.7%, 35 orders), `get_sales_summary` (the **sales chart**, April to September) and `show_sales_dashboard` (a **dashboard**, "Q3 2026 review", with top products and top customers). ChatGPT then wrote its own report in the chat, using the same numbers. |
+| ChatGPT | Give me my morning overview: the key numbers, the monthly trend and the latest orders. | `show_sales_dashboard` opened the **dashboard**, "Morning overview", with the same figures as in Claude: PKR 1,882,100 for 2026-11-09 to 2026-12-08 (up 126.1%), 200 orders, 188.2% of target. |
 
-**What I noticed about ChatGPT:** its own report called the data "Karachi Foods company data". Karachi Foods is a customer, not my company (Lahore Distributors). The widgets themselves were right, because they show only what the server returns. So the model's prose can be wrong even when the server's data is right, and the widgets are the source to trust. `chatgpt-2.png` shows the sales chart and that report.
-| ChatGPT | | |
+**What I noticed about ChatGPT:** its own report called the data "Karachi Foods company data". Karachi Foods is a customer, not my company (Lahore Distributors). The widgets themselves were right, because they show only what the server returns. So the model's prose can be wrong even when the server's data is right, and the widgets are the source to trust. `chatgpt.png` shows the two intents (the KPI card for "last quarter", the dashboard for "morning overview"). `chatgpt-2.png` shows the sales chart and ChatGPT's own report, and `chatgpt-3.png` the morning-overview numbers and the Q3 dashboard.
 
 ## Evaluation
 
@@ -158,7 +158,6 @@ _Draft from the build and the eval; check it against what Claude and ChatGPT sho
   - ran every Wrangler, Neon and npm command with `NODE_OPTIONS=--dns-result-order=ipv4first`.
 - **GitHub:** the `production` environment and the repository secrets are the ones step 18 uses.
 
-Practice:
 
 ## Reflection
 

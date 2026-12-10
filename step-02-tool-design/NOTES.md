@@ -62,6 +62,12 @@ npm run deploy
 3. **One job per tool** lets the host treat reads and the permanent delete differently.
 4. **`env` at module level:** `import { env } from "cloudflare:workers"` gives the bindings outside `fetch`, so the handler can still be created once.
 
+## Reflection
+
+- **What I learned:** The description is the prompt: the model picks a tool only from its name, description, schema and annotations (more above).
+- **What was hard, and how I got past it:** In step 2, I found it hard to think about how I would handle security. I got past it by treating note text as untrusted data, rejecting bad input with tight schemas, and marking the delete tool as destructive.
+- **What I will learn next on my own:** Next I will learn resources and prompts, the other two MCP primitives (step 3).
+
 ## Checklist
 
 - [x] Code in `step-02-tool-design/`, type-check and 5 tests pass
