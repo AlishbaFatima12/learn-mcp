@@ -163,7 +163,7 @@ Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `ne
 
 So a migration or a test write in one step can no longer change another step's data.
 
-The push of that change (`2ef6bcf`) started no pipeline run: GitHub had disabled Actions on the fork (its banner says it does this to forks to save compute), which is also why the re-run of run 48354475390 stayed queued. I re-enabled Actions on 10 December 2026, and the next push ran the whole pipeline against the new production databases.
+The push of that change (`2ef6bcf`) started no pipeline run: GitHub had disabled Actions on the fork (its banner says it does this to forks to save compute), which is also why the re-run of run 48354475390 stayed queued. I re-enabled Actions on 10 December 2026, and the next push (`e71b027`) ran the whole pipeline, [run 48545804734](https://github.com/AlishbaFatima12/learn-mcp/actions/runs/48545804734): checks, tests, deploy-staging and the staging gate passed; I approved production, and deploy-production migrated `step18` and `step18_enterprise` and passed its smoke check. Afterwards `/` returned 200, `/mcp` without a token 401, a new test user's `list_orders` answered, and `pg_stat_activity` showed production connected to `step18`, with nothing connected to `neondb`.
 
 ## Reflection
 
