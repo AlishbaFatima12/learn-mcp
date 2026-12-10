@@ -151,5 +151,5 @@ For context: I run Paddle in production for my own product, Beepsme. Paddle is a
 ## Reflection
 
 - **What I learned:** The most important thing I learned was connecting a Stripe payment method.
-- **What was hard, and how I got past it:**
-- **What I will learn next on my own:**
+- **What was hard, and how I got past it:** The hardest part was the Stripe webhook. I got past it by checking Stripe's signature on every call and trusting only our own record of the checkout, never the company name Stripe sends back (more above), then testing it with a real test-mode payment.
+- **What I will learn next on my own:** Next I will learn Paddle billing.
