@@ -1,0 +1,8 @@
+# Build output of npm run build:widgets
+src/widgets.generated.ts
+dist/
+src/skills.generated.ts
+*.log
+# Step 18: written by each eval run (npm run evals), read by the release gate
+evals/results-auto.json
+evals/dashboard-results-auto.json
