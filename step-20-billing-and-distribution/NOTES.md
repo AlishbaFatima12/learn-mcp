@@ -150,6 +150,6 @@ For context: I run Paddle in production for my own product, Beepsme. Paddle is a
 
 ## Reflection
 
-- **What I learned:**
+- **What I learned:** The most important thing I learned was connecting a Stripe payment method.
 - **What was hard, and how I got past it:**
 - **What I will learn next on my own:**

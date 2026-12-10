@@ -29,4 +29,4 @@ I moved on to Step 01 first and will come back to the checks I haven't taken.
 
 ## What I learned
 
-_(Add after the step.)_
+The basic MCP connection: I learned the major concept, a server whose tools a client like Claude or ChatGPT can call, and checked that my machine had everything needed to build one.
