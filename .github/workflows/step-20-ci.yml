@@ -69,7 +69,9 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The full suite takes about 35 minutes on the free Neon compute (step 20's
+    # local run, 10 December 2026), so 45 left too little room.
+    timeout-minutes: 60
     # One run at a time: each run makes its own throwaway databases, and the
     # small test compute drops connections when several suites share it.
     concurrency:
