@@ -84,6 +84,17 @@ The member removed in the test, `alishbafatima73@gmail.com`, is my own second ac
 - Done outside the code: the sign-in accounts (user, account, organization, member and tenant tables) copied from `learn-mcp-step-15-auth` into `learn-mcp-step-16-auth` with `wrangler d1 export --no-schema` and `d1 execute`; the dump file was deleted afterwards. `CONFIRM_STATE_KEY` generated and set with `wrangler secret put`.
 - After deploying, connect the step 16 URL as a new app in Claude and ChatGPT (or click **Refresh tools**), and start a new chat.
 
+## Own databases (10 December 2026)
+
+Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `neondb` and `tenant_enterprise` on branch `step-13` (the free plan's 10 branches were used up). Now this step has its own, `step16` and `step16_enterprise`, on the same branch:
+
+- **Copied** with step 19's `scripts/copy-database.mjs`: it migrates the new database, then copies every table in foreign-key order and moves the sequences on. Afterwards every table's row count was compared with the source, and all matched.
+- **Re-pointed** this step's two Hyperdrive configs (`learn-mcp-step-16`, `learn-mcp-step-16-enterprise`) at them with `wrangler hyperdrive update <id> --database step16`. No code changed: the Hyperdrive IDs in `wrangler.jsonc` are the same, and only the database they reach changed, so the code at the `step-16-done` tag is what runs.
+- **Checked live:** `/` returns 200 and `/mcp` without a token returns 401; a new test user signed in through OAuth, and `list_orders` answered. Neon's `pg_stat_activity` showed the app role (`stockroom_app`) connected to `step16`, and no step connected to `neondb` any more.
+- `neondb` and `tenant_enterprise` are kept, unused, as a backup.
+
+So a migration or a test write in one step can no longer change another step's data.
+
 ## Reflection
 
 - **What I learned:**

@@ -101,6 +101,17 @@ The events ChatGPT's order produced reached my subscriptions from both apps, bec
 
 - Milestone step (steps 4, 8, 10, 15, 18 and 21). Video link: _(to add)_
 
+## Own databases (10 December 2026)
+
+Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `neondb` and `tenant_enterprise` on branch `step-13` (the free plan's 10 branches were used up). Now this step has its own, `step15` and `step15_enterprise`, on the same branch:
+
+- **Copied** with step 19's `scripts/copy-database.mjs`: it migrates the new database, then copies every table in foreign-key order and moves the sequences on. Afterwards every table's row count was compared with the source, and all matched.
+- **Re-pointed** this step's two Hyperdrive configs (`learn-mcp-step-15`, `learn-mcp-step-15-enterprise`) at them with `wrangler hyperdrive update <id> --database step15`. No code changed: the Hyperdrive IDs in `wrangler.jsonc` are the same, and only the database they reach changed, so the code at the `step-15-done` tag is what runs.
+- **Checked live:** `/` returns 200 and `/mcp` without a token returns 401; a new test user signed in through OAuth, and `list_orders` answered. Neon's `pg_stat_activity` showed the app role (`stockroom_app`) connected to `step15`, and no step connected to `neondb` any more.
+- `neondb` and `tenant_enterprise` are kept, unused, as a backup.
+
+So a migration or a test write in one step can no longer change another step's data.
+
 ## Reflection
 
 - **What I learned:** an event should be small (IDs and numbers) and travel through a queue, so the request that caused it never waits on a client. Each event needs a stable ID, so a copy can be dropped. And the subscriber's right to hear it has to be checked again at delivery time, not only when they subscribed.

@@ -124,6 +124,17 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 - Not a milestone step (milestones are steps 4, 8, 10, 15, 18 and 21).
 
+## Own databases (10 December 2026)
+
+Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `neondb` and `tenant_enterprise` on branch `step-13` (the free plan's 10 branches were used up). Now this step has its own, `step13` and `step13_enterprise`, on the same branch:
+
+- **Copied** with step 19's `scripts/copy-database.mjs`: it migrates the new database, then copies every table in foreign-key order and moves the sequences on. Afterwards every table's row count was compared with the source, and all matched.
+- **Re-pointed** this step's two Hyperdrive configs (`learn-mcp-step-13`, `learn-mcp-step-13-enterprise`) at them with `wrangler hyperdrive update <id> --database step13`. No code changed: the Hyperdrive IDs in `wrangler.jsonc` are the same, and only the database they reach changed, so the code at the `step-13-done` tag is what runs.
+- **Checked live:** `/` returns 200 and `/mcp` without a token returns 401; a new test user signed in through OAuth, and `list_orders` answered. Neon's `pg_stat_activity` showed the app role (`stockroom_app`) connected to `step13`, and no step connected to `neondb` any more.
+- `neondb` and `tenant_enterprise` are kept, unused, as a backup.
+
+So a migration or a test write in one step can no longer change another step's data.
+
 ## Reflection
 
 - **What I learned:** A Workflow runs one job as named steps that Cloudflare saves as they finish, so a run can wait days for a person and pick up where it stopped. The tool only starts the run and returns an ID, and a status tool lets the model check later instead of holding a request open. Right before publishing, the last step checks again that the approver is still an admin and the starter still a member, because rights can change during a long wait.

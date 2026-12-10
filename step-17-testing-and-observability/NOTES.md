@@ -136,7 +136,7 @@ What this shows:
   - **How the token was made:** a new throwaway test user signed in through the real OAuth flow (client registration, PKCE, sign-up, consent, token), using step 19's `scripts/test-users.mjs`. The user is alone in a new, empty personal company. The token stayed in memory and was never printed or saved.
   - **Part 1 (choice): 28 of 30.** The same misses as before, `submit-draft` and `long-report-task`. `best-customers` now chose `answer_business_question`, which is also allowed.
   - **Part 2 (the real MCP connector, Claude calling the live server): 12 of 17 connector-safe cases passed.** Four of the five misses are lookups that need data the empty test company doesn't have: `one-order` (no SO-1042), `import-status` (no import), `report-status` (no report) and `inactive-customers`. Each tool returned an error, which is the expected answer for a company with no data, but the script counts it as a fail. The fifth, `best-customers`, chose `list_orders` again: the gap `evals/TOOL-REVIEW.md` already names.
-  - I chose not to copy sample data into the test company, because step 17's database (`neondb`) is shared with steps 13 to 18. Step 18's release gate seeds its test company first, on its own staging database, so it can run those cases with data.
+  - I chose not to copy sample data into the test company, because at the time step 17's database (`neondb`) was shared with steps 13 to 18 (it has its own since 10 December, see "Own databases"). Step 18's release gate seeds its test company first, on its own staging database, so it can run those cases with data.
   - Results are in `evals/results-auto.md`, which replaces the part-1-only run of 7 December.
 - **Tool set changes:** `evals/TOOL-REVIEW.md` proposes 7 changes. None was made; each is mine to decide after the manual pass.
 - **Architecture rules:** proposed from what the code does today (`ARCHITECTURE.md`). They are mine to confirm rule by rule. The two first-run decisions (A2 savepoints, generated files) are recorded above.
@@ -149,6 +149,17 @@ What this shows:
   - The Cloudflare API dropped several times from this machine ("fetch failed"), so resource creation and the deploy were retried.
 - **Dashboard tour:** the logs, a trace and the metrics are viewed in the Cloudflare dashboard after the live tool calls, not by code.
 - After deploying, connect the step 17 URL as a new app in Claude and ChatGPT (or click **Refresh tools**), and start a new chat.
+
+## Own databases (10 December 2026)
+
+Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `neondb` and `tenant_enterprise` on branch `step-13` (the free plan's 10 branches were used up). Now this step has its own, `step17` and `step17_enterprise`, on the same branch:
+
+- **Copied** with step 19's `scripts/copy-database.mjs`: it migrates the new database, then copies every table in foreign-key order and moves the sequences on. Afterwards every table's row count was compared with the source, and all matched.
+- **Re-pointed** this step's two Hyperdrive configs (`learn-mcp-step-17`, `learn-mcp-step-17-enterprise`) at them with `wrangler hyperdrive update <id> --database step17`. No code changed: the Hyperdrive IDs in `wrangler.jsonc` are the same, and only the database they reach changed, so the code at the `step-17-done` tag is what runs.
+- **Checked live:** `/` returns 200 and `/mcp` without a token returns 401; a new test user signed in through OAuth, and `list_orders` answered. Neon's `pg_stat_activity` showed the app role (`stockroom_app`) connected to `step17`, and no step connected to `neondb` any more.
+- `neondb` and `tenant_enterprise` are kept, unused, as a backup.
+
+So a migration or a test write in one step can no longer change another step's data.
 
 ## Reflection
 

@@ -116,6 +116,17 @@ Both clients got the same totals from the same data (step 14 shares step 13's Ne
 
 - Not a milestone step (milestones are steps 4, 8, 10, 15, 18 and 21).
 
+## Own databases (10 December 2026)
+
+Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `neondb` and `tenant_enterprise` on branch `step-13` (the free plan's 10 branches were used up). Now this step has its own, `step14` and `step14_enterprise`, on the same branch:
+
+- **Copied** with step 19's `scripts/copy-database.mjs`: it migrates the new database, then copies every table in foreign-key order and moves the sequences on. Afterwards every table's row count was compared with the source, and all matched.
+- **Re-pointed** this step's two Hyperdrive configs (`learn-mcp-step-14`, `learn-mcp-step-14-enterprise`) at them with `wrangler hyperdrive update <id> --database step14`. No code changed: the Hyperdrive IDs in `wrangler.jsonc` are the same, and only the database they reach changed, so the code at the `step-14-done` tag is what runs.
+- **Checked live:** `/` returns 200 and `/mcp` without a token returns 401; a new test user signed in through OAuth, and `list_orders` answered. Neon's `pg_stat_activity` showed the app role (`stockroom_app`) connected to `step14`, and no step connected to `neondb` any more.
+- `neondb` and `tenant_enterprise` are kept, unused, as a backup.
+
+So a migration or a test write in one step can no longer change another step's data.
+
 ## Reflection
 
 - **What I learned:** a task is just a handle on work that already runs somewhere durable. Here the handle is the Workflow instance ID, and `tasks/get` builds the status from the report row and the Workflow run each time, so the Worker keeps nothing in memory. The same report also has to work for a client without Tasks, so the step 13 tools stay as the fallback.
