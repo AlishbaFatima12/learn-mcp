@@ -103,8 +103,10 @@ I typed these myself in each client, connected to the URL above, in a new chat. 
 
 | Client | Prompt | Tool and widget that showed |
 | --- | --- | --- |
-| Claude | | |
-| Claude | | |
+| Claude | How did we do last quarter? | `get_sales_kpis` opened the **KPI card** for 2026-07-01 to 2026-09-30 compared with the quarter before: revenue PKR 873,620 (up 5.7%), 35 orders (down 12.5%), 58.2% of the PKR 1.5M target, top product Sella Rice 10kg, top customer Karachi Foods. Claude then added the **sales chart** (`get_sales_summary`, by month) on its own. |
+| Claude | Give me my morning overview: the key numbers, the monthly trend and the latest orders. | `show_sales_dashboard` opened the **dashboard**, "Morning overview", with three panels: key numbers (the last 30 days compared with the 30 before), revenue by month, and the latest orders. |
+| Claude | Who are my top customers and best-selling products this year? | `show_sales_dashboard` again, with a **different layout**: top customers and top products for 2026. |
+| Claude | What's still pending for me? My draft order and my imports. | The dashboard with the draft and imports panels: no open draft, and the three imports of 6 December finished. Claude spotted that two 120-row imports on the same day may be the same file imported twice, which would double-count November. |
 | ChatGPT | | |
 | ChatGPT | | |
 
