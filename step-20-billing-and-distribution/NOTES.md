@@ -108,13 +108,14 @@ npm run stripe:setup              # once, after the Stripe test key is in .dev.v
 
 ## Live test
 
-Screenshots: `claude.png`, `claude-2.png`, `claude-3.png`, `claude-4.png`, `chatgpt.png`, `stripe.png` (the email on Stripe's page is covered).
+Screenshots: `claude.png`, `claude-2.png`, `claude-3.png`, `claude-4.png`, `claude-5.png` (the usage limit), `chatgpt.png`, `stripe.png` (the email on Stripe's page is covered).
 
 | Client | Prompt | What happened |
 | --- | --- | --- |
 | Claude | What plan are we on, and how much have we used this month? | `get_my_plan` opened the **plan card**: Free plan, 0 of 100 units used in 2026-12, 100 left, resets on 2027-01-01, bulk imports not included. As an owner I also saw the upgrade to Pro ($19 a month) on Stripe's page. (`claude.png`) |
 | Claude | Make the 2026 sales report | `generate_sales_report` ran the report: revenue 5,295,550, 394 orders, 3,567 units, waiting for approval. (`claude-2.png`, `claude-3.png`) |
 | Claude | Upgrade us to Pro. | `upgrade_plan` asked Claude to open Stripe's Checkout page (URL-mode elicitation). I **declined**, so nothing was charged and the plan stayed Free. Claude showed the call as "Failed" because it was declined. The plan card then showed 67 of 100 units used (67%) and an **Upgrade to Pro on Stripe** button. (`claude-4.png`) |
+| Claude | Make the 2026 sales report again | The **usage limit** stopped it: the report needs 60 units and only about 24 were left on the Free plan this month. Claude said the limit resets on 1 January or sooner with Pro, and offered what costs no units (approve and publish the saved report). Nothing was run or charged. (`claude-5.png`) |
 | ChatGPT | Use the Stockroom app: what plan are we on, and how much have we used this month? | ChatGPT didn't know about plans until I refreshed the connector, because it had kept the tool list from before step 20's tools. After reconnecting, it called `get_my_plan` (seen in the Worker's live log). |
 | ChatGPT | Upgrade us to Pro. | ChatGPT has no URL-mode elicitation, so `upgrade_plan` gave the upgrade link. Stripe's sandbox Checkout opened outside the chat (`stripe.png`), and I paid with the test card 4242 4242 4242 4242. Stripe's `checkout.session.completed` webhook was verified and applied, and the company moved to **Pro**. |
 | ChatGPT | What plan are we on now? | `get_my_plan` opened the **plan card**: **Pro plan**, status active, 67 of 2,000 units used, 1,933 left, bulk imports included, resets on 2027-01-01. It is the same company and the same count as in Claude. (`chatgpt.png`) |
