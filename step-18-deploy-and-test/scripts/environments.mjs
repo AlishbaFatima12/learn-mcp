@@ -34,5 +34,5 @@ export const NEON_BRANCH = "step-13";
 export const NEON_DATABASES = {
   dev: { HYPERDRIVE: "step18_dev", HYPERDRIVE_ENTERPRISE: "step18_dev_enterprise" },
   staging: { HYPERDRIVE: "step18_staging", HYPERDRIVE_ENTERPRISE: "step18_staging_enterprise" },
-  production: { HYPERDRIVE: "neondb", HYPERDRIVE_ENTERPRISE: "tenant_enterprise" },
+  production: { HYPERDRIVE: "step18", HYPERDRIVE_ENTERPRISE: "step18_enterprise" },
 };

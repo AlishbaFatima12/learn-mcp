@@ -16,7 +16,7 @@ A copy of the step 17 server, released the way a paying customer's server should
   | --- | --- | --- | --- |
   | dev (top level) | `learn-mcp-step-18-dev` (runs locally with `npm run dev`; not deployed) | `step18_dev`, `step18_dev_enterprise` | 3018 |
   | staging (`--env staging`) | `learn-mcp-step-18-staging` | `step18_staging`, `step18_staging_enterprise` | 2018 |
-  | production (`--env production`) | `learn-mcp-step-18` | `neondb`, `tenant_enterprise` (as in steps 13 to 17) | 1018 |
+  | production (`--env production`) | `learn-mcp-step-18` | `step18`, `step18_enterprise` (until 10 December 2026, `neondb` and `tenant_enterprise`, shared with steps 13 to 17) | 1018 |
 
   - npm scripts: `deploy:dev`, `deploy:staging`, `deploy:production` (plain `deploy` means staging), `db:auth:migrate:<env>` for D1, and `db:migrate:env -- <env>` for that environment's Neon databases.
   - No secret is in the config. `BETTER_AUTH_SECRET` and `CONFIRM_STATE_KEY` were generated fresh for each environment and uploaded with the first deploy, so staging's and production's differ.
@@ -105,7 +105,7 @@ All of this step's own, created on 7 December 2026:
 - Hyperdrive (query caching off, as `stockroom_app`): `learn-mcp-step-18-dev` and `-dev-enterprise`, `learn-mcp-step-18-staging` and `-staging-enterprise`, `learn-mcp-step-18` and `-enterprise`.
 - Neon databases on branch `step-13`:
   - `step18_dev`, `step18_dev_enterprise`, `step18_staging` and `step18_staging_enterprise`, each migrated, with Lahore Distributors (shared) and Indus Industrial (dedicated) seeded from the demo company;
-  - production uses the existing `neondb` and `tenant_enterprise`.
+  - production: `step18` and `step18_enterprise`. Until 10 December 2026 production used `neondb` and `tenant_enterprise`, shared with steps 13 to 17. That day each step from 13 to 18 got its own two databases, copied from those (see "Own databases" below).
 - Rate-limit namespaces 3018 (dev), 2018 (staging) and 1018 (production).
 - Secrets `BETTER_AUTH_SECRET` and `CONFIRM_STATE_KEY` on staging and production, different in each.
 - CI: `.github/workflows/step-18-ci.yml`.
@@ -151,6 +151,17 @@ I typed these in each client, connected to the production URL above, following `
   
   They are safe to drop by hand in the Neon Console once no test run is going. I didn't drop them.
 - After this release, connect the **production** URL as a new app in Claude and ChatGPT (it's a new URL, so new tokens), and start a new chat.
+
+## Own databases (10 December 2026)
+
+Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `neondb` and `tenant_enterprise` on branch `step-13` (the free plan's 10 branches were used up). Now this step has its own, `step18` and `step18_enterprise`, on the same branch:
+
+- **Copied** with step 19's `scripts/copy-database.mjs`: it migrates the new database, then copies every table in foreign-key order and moves the sequences on. Afterwards every table's row count was compared with the source, and all matched.
+- **Re-pointed** this step's two Hyperdrive configs (`learn-mcp-step-18`, `learn-mcp-step-18-enterprise`) at them with `wrangler hyperdrive update <id> --database step18`. Then I changed `scripts/environments.mjs`, so the pipeline's production migration now runs on `step18` and `step18_enterprise`.
+- **Checked live:** `/` returns 200 and `/mcp` without a token returns 401; a new test user signed in through OAuth, and `list_orders` answered. Neon's `pg_stat_activity` showed the app role (`stockroom_app`) connected to `step18`, and no step connected to `neondb` any more.
+- `neondb` and `tenant_enterprise` are kept, unused, as a backup.
+
+So a migration or a test write in one step can no longer change another step's data.
 
 ## Reflection
 

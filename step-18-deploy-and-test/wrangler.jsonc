@@ -172,8 +172,9 @@
         }
       ],
       "kv_namespaces": [{ "binding": "CACHE", "id": "e27bbf8276ce467bab9e273997ed7f59" }],
-      // The live tenant databases on branch step-13: neondb (shared tier) and
-      // tenant_enterprise (the dedicated company), as in steps 13 to 17.
+      // The live tenant databases on branch step-13: step18 (shared tier) and
+      // step18_enterprise (the dedicated company), this step's own since
+      // 10 December 2026 (copied from neondb and tenant_enterprise).
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "24d9e19797264adbbed7336e44a6e554" },
         { "binding": "HYPERDRIVE_ENTERPRISE", "id": "cf9c660c89e04172b469663910483adb" }
