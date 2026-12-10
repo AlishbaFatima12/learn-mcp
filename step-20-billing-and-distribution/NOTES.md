@@ -126,6 +126,7 @@ Screenshots: `claude.png`, `claude-2.png`, `claude-3.png`, `claude-4.png`, `clau
 
 - **No Neon branch `step-20`.** The project already has all 10 of the free plan's branches, so this step uses branch `step-13` with its own databases (`step20`, `step20_enterprise`).
 - **One production Worker, no staging**, as in step 19. The ChatGPT-listing Worker (`UPGRADE_IN_CHAT=off`) is described in DISTRIBUTION.md, not deployed.
+- **The first CI run came late.** The push of `80c1546` started no pipeline run, because GitHub had disabled Actions on the fork (its banner says it does this to forks to save compute). Actions was re-enabled on 10 December 2026, and this step's pipeline ran on the next push that touched the step.
 - **Nothing was submitted to a directory.** DISTRIBUTION.md lists what's still missing: hosted privacy and terms pages, a docs page, an icon, listing screenshots and the reviewer accounts.
 - **Stripe was set up by hand on 10 December 2026, in test mode:**
   - I created the Stripe account, choosing United States as the country, because Stripe doesn't list Pakistan. The account is never activated, so it can't take real payments.
