@@ -319,7 +319,7 @@ export function createServer(env: Env, tenant: TenantContext, client = "unknown"
     {
       title: "Open the reorder form",
       description:
-        "Open the reorder form: the products that need reordering (low or out of stock and not already covered by open purchase orders), with a suggested quantity and their preferred supplier, ready to edit and submit as a purchase order. Use it for 'reorder what's low', 'what should we order', 'raise a PO'. Submitting the form calls create_purchase_order. In apps without screens, show the suggestions and call create_purchase_order yourself after the user agrees.",
+        "Open the reorder form: the products that need reordering (low or out of stock and not already covered by open purchase orders), with a suggested quantity and their preferred supplier, ready to edit and submit as a purchase order. Call it first, on its own, for any 'what should we (re)order' question (this week or any time), 'what do we need to buy', 'reorder what's low' or 'raise a PO': don't open the dashboard or load a skill first. Load the weekly-reorder-review skill only when the user asks for a full review by name. Submitting the form calls create_purchase_order. In apps without screens, show the suggestions and call create_purchase_order yourself after the user agrees.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: WIDGETS.reorderForm.uri } },

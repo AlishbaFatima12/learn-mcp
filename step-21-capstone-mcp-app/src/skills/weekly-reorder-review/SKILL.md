@@ -1,8 +1,8 @@
 ---
 name: weekly-reorder-review
-description: Run a weekly reorder review of the signed-in company's stockroom on this Stockroom Inventory server - check what is low or out of stock, check open purchase orders and late deliveries, propose purchase orders by supplier using the company's own reorder rules, and explain each one. Use when the user asks for a weekly (or any) reorder review, "what should we order this week", "check stock and order what's low", or a stock and purchasing check-up.
+description: Run a full weekly reorder review of the signed-in company's stockroom on this Stockroom Inventory server - check what is low or out of stock, check open purchase orders and late deliveries, propose purchase orders by supplier using the company's own reorder rules, and explain each one. Use only when the user asks for a reorder review or a stock and purchasing check-up by name ("run the weekly reorder review", "do a purchasing check-up"). For a plain "what should we (re)order" question, call the open_reorder_form tool instead, without loading this skill.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Weekly reorder review
@@ -21,11 +21,11 @@ use the reorder points alone.
 
 ## 2. Look at the stockroom: two screens
 
-1. `show_inventory_dashboard`: the **dashboard** (stock value, low and out of stock, open
-   orders, approvals waiting, overdue deliveries, this month's sales and margin).
-2. `open_reorder_form`: the **reorder form**, with the products that are at or below
+1. `open_reorder_form`: the **reorder form**, with the products that are at or below
    their reorder point and not already covered by an open purchase order, grouped by
-   supplier, with a suggested quantity.
+   supplier, with a suggested quantity. Always open it: the review is about this form.
+2. `show_inventory_dashboard`: the **dashboard** (stock value, low and out of stock, open
+   orders, approvals waiting, overdue deliveries, this month's sales and margin).
 
 If the dashboard shows overdue deliveries, list them (`list_purchase_orders` with
 `status: "open"`) and suggest chasing the supplier before ordering the same products again.

@@ -130,8 +130,10 @@ The one miss in both parts is `reorder-form`: the model called `load_skill` firs
 
 | Client | Prompt | What happened |
 | --- | --- | --- |
-| Claude | _your result_ | |
-| ChatGPT | _your result_ | |
+| Claude | "Which company is this chat using?", "What's in stock right now?", "What should we reorder this week?" (11 Dec 2026, signed in to A&U EnergyDynamics as manager) | `list_my_companies`: A&U EnergyDynamics, manager (Lahore Distributors listed but not current). `list_stock`: the stock table, 43 products, 6 low, then a short list of the six low items. For the reorder question Claude listed the purchase orders and opened `show_inventory_dashboard` (stock value PKR 18,644,630, 43 products, 6 low, 0 out, value by category, "Needs attention" table) instead of the reorder form. That's the same miss as the eval's `reorder-form` case; noted under Findings in TEST-PLAN.md. |
+| ChatGPT | The same three, then "Where is PO-1003? Has it arrived?" and "How is the stockroom doing this month?" | The company table (A&U current, manager in both). The stock table (43 products, 6 low). **The reorder form** (5 products not yet on order, grouped by supplier, e.g. Electro Protect Traders: DC surge protector, 4 on hand, order 30, PKR 72,000). The PO-1003 card (Sunrise Solar Distributors, sent, PKR 1,653,800, delivery expected 2026-12-12, not yet received). The dashboard with the same numbers as Claude's. |
+
+The catalogue is sample data in A&U's product range, not the store's real stock (see "Sample data" below).
 
 ## Tests
 

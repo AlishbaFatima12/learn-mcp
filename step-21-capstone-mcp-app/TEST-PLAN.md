@@ -66,4 +66,4 @@ Release: `v_____`   Date: `__________`   Tester: `__________`
 
 | # | App | What happened | Fixed in |
 | --- | --- | --- | --- |
-| | | | |
+| B3 | claude.ai | "What should we reorder this week?" opened `show_inventory_dashboard` (after `list_purchase_orders`), not `open_reorder_form`. ChatGPT opened the reorder form. The tool-choice eval missed the same prompt (24/25). Cause: the `weekly-reorder-review` skill claimed "what should we order this week", so Claude loaded it, and the skill listed the dashboard first. Fix: `open_reorder_form` now says to call it first, on its own, for any what-to-reorder question; the skill is only for a review asked for by name, and opens the form first. Deployed 11 Dec 2026; retest in Claude below. | 11 Dec 2026 (tool and skill descriptions) |
