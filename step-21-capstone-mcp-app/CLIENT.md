@@ -56,7 +56,7 @@ Running costs (NOTES.md, Price):
 - PKR 15,000 a month for up to 5 users (hosting, support, fixes and one small change a month);
 - PKR 25,000 one-time setup (loading the real catalogue and suppliers, accounts, training).
 
-- **Price actually offered:** PKR 25,000.
+- **Price actually offered:** PKR 25,000 as a one-time setup fee.
 - **His reaction:** he found it reasonable.
 
 ## 4. Demo and feedback
