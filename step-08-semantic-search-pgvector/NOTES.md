@@ -138,4 +138,4 @@ Screenshots: [claude.png](claude.png) (Lahore) and [chatgpt.png](chatgpt.png) (I
 
 ## Project defence
 
-(link to the defence video)
+**Defence video:** https://youtu.be/m4mU4tKHs1Q

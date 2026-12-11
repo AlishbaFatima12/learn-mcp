@@ -127,7 +127,7 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 ## Project defence
 
-- Video: (link to my recording)
+- Video: https://youtu.be/2CMiRYGe19w
 
 ## Reflection
 

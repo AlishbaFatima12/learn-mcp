@@ -179,7 +179,7 @@ Full-suite result: 163/163 passed (above). CI runs the suite again on every push
 
 ## Demo script (3 minutes)
 
-1. **(0:00) The problem.** "A&U sells about 43 solar products. Today the owner tracks stock and orders by [how they track stock today, from CLIENT.md]." Show Claude connected to Stockroom Inventory.
+1. **(0:00) The problem.** "A&U sells about 43 solar products. Today the owner tracks stock and orders in Excel." Show Claude connected to Stockroom Inventory.
 2. **(0:20) Inventory monitoring.** Ask "Which items are running low?" The **stock table** opens with the low and out-of-stock rows.
 3. **(0:45) Reorder.** Ask "What should we reorder this week?" The **reorder form** suggests quantities by supplier. Raise the order for Sunrise Solar Distributors, and the **purchase-order card** shows it waiting for approval.
 4. **(1:20) Approval.** As the manager, say "Approve PO-1005". The confirmation appears, and the card moves to approved, then sent, with an expected date.
@@ -226,8 +226,8 @@ I agree with selling this first: stock should never run out, because running out
 
 ## Videos
 
-- Demo video (up to 3 minutes): _link to add_
-- Project defence (up to 10 minutes): _link to add_
+- Demo video (up to 3 minutes): https://youtu.be/2qyP_2LVgVM
+- Project defence (up to 10 minutes): https://youtu.be/2Svnb1SH-4s
 
 ## Reflection
 

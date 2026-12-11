@@ -2,7 +2,7 @@
 
 **Live MCP URL:** https://learn-mcp-step-04.alishbafatima25.workers.dev/mcp
 
-**Defence video:** _(link to be added after recording)_
+**Defence video:** https://youtu.be/QC2BE3nTPlk
 
 The notes server from steps 2 and 3, now behind OAuth sign-in. Every user belongs to a company (tenant) with a role, and each user sees only their own notes in the company they chose when connecting. Deployed 3 Dec 2026 and connected from both claude.ai and ChatGPT.
 
@@ -112,7 +112,7 @@ The email address is blurred in all of them.
 - [x] Deployed; live URL at the top
 - [x] Works in Claude: `claude.png` (+ `signin.png`)
 - [x] Works in ChatGPT: `chatgpt.png`
-- [ ] Defence video recorded and linked above
+- [x] Defence video recorded and linked above
 - [x] Reflection (below) written in my own words
 - [x] Fork synced with the bootcamp repo
 - [x] Committed, tagged `step-04-done`, pushed

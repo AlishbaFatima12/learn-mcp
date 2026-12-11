@@ -4,7 +4,7 @@ Live MCP URL (production): https://learn-mcp-step-18.alishbafatima25.workers.dev
 
 Staging: https://learn-mcp-step-18-staging.alishbafatima25.workers.dev/mcp
 
-Project defence video: _(link to add)_
+Project defence video: https://youtu.be/oUUAJewdhm0
 
 ## What this step adds
 

@@ -99,7 +99,7 @@ The events ChatGPT's order produced reached my subscriptions from both apps, bec
 
 ## Project defence
 
-- Milestone step (steps 4, 8, 10, 15, 18 and 21). Video link: _(to add)_
+- Milestone step (steps 4, 8, 10, 15, 18 and 21). Video link: https://youtu.be/V5dJKXotBL4
 
 ## Own databases (10 December 2026)
 
