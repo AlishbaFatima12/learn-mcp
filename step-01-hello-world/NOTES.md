@@ -72,4 +72,4 @@ The test sends **20 concurrent `greet` calls** with different names and checks t
 - [x] Works in Claude: `claude.png` (custom connector on claude.ai; Claude called `greet` and `get_time` after I allowed the tool)
 - [x] Works in ChatGPT: `chatgpt.png` (added under **Plugins → Add → Add custom MCP server**, Authentication: No authentication; ChatGPT called `greet` and `get_time`)
 - [x] Committed, tagged `step-01-done` and pushed in GitHub Desktop
-- [ ] Form submitted or updated
+- [x] Form submitted or updated

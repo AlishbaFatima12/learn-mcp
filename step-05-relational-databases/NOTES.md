@@ -280,7 +280,7 @@ Both answers match the database. My company got the sample data with `npm run db
 - [x] Works in ChatGPT: `chatgpt.png`
 - [x] Reflection (below) written in my own words
 - [x] Committed, tagged `step-05-done`, pushed
-- [ ] Form updated to Step 05
+- [x] Form updated to Step 05
 
 ## Reflection
 

@@ -76,4 +76,4 @@ npm run deploy
 - [x] Works in Claude: `claude.png` (Claude chose `create_note` then `list_notes` for "Note that I called Ali… Then list my notes")
 - [x] Works in ChatGPT: `chatgpt.png` (same prompt, same tools; it also found the note Claude had saved, proof that both clients share one KV store, and also that there is no per-user separation until step 04)
 - [x] Committed, tagged `step-02-done`, pushed
-- [ ] Form updated to Step 02
+- [x] Form updated to Step 02

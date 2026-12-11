@@ -116,7 +116,7 @@ The email address is blurred in all of them.
 - [x] Reflection (below) written in my own words
 - [x] Fork synced with the bootcamp repo
 - [x] Committed, tagged `step-04-done`, pushed
-- [ ] Form updated to Step 04
+- [x] Form updated to Step 04
 
 ## Reflection
 

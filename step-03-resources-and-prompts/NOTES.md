@@ -102,4 +102,4 @@ npm run deploy
 - [x] Works in Claude: `claude.png` (a note attached as a resource and answered from it), `claude-prompt-form.png` and `claude-prompt.png` (the `summarize_notes` prompt with `tag = call`)
 - [x] Works in ChatGPT: `chatgpt.png` (tools only: it called `list_notes` and `get_note`, grouped the call notes by customer with the Friday follow-up, and noticed the duplicate note without deleting it)
 - [x] Committed, tagged `step-03-done`, pushed
-- [ ] Form updated to Step 03
+- [x] Form updated to Step 03

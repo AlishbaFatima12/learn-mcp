@@ -260,7 +260,7 @@ The sidebars, with my name and account, are cropped out of all three.
 - [x] Works in ChatGPT: `chatgpt.png`
 - [x] Reflection (below) written in my own words
 - [x] Committed, tagged `step-06-done`, pushed
-- [ ] Form updated to Step 06
+- [x] Form updated to Step 06
 
 ## Reflection
 
