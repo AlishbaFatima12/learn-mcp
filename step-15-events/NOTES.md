@@ -116,4 +116,4 @@ So a migration or a test write in one step can no longer change another step's d
 
 - **What I learned:** I learned alerts and notifications for huge orders and sales targets.
 - **What was hard, and how I got past it:** Neither app supported it fully, so the fallback tools were used. At first there was no alert, but after the order was created it worked.
-- **What I will learn next on my own:** Next I will cover the next step, step 16: security hardening.
+- **What I will learn next on my own:** I will learn about security hardening.

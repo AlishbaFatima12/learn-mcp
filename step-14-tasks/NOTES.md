@@ -131,4 +131,4 @@ So a migration or a test write in one step can no longer change another step's d
 
 - **What I learned:** I learned to run the same report as a task, so the app can follow and cancel it.
 - **What was hard, and how I got past it:** No Neon branch was left, so I used step 13's branch.
-- **What I will learn next on my own:** Next I will cover the next step, step 15: Events.
+- **What I will learn next on my own:** I will learn about Events.

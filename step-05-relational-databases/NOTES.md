@@ -286,4 +286,4 @@ Both answers match the database. My company got the sample data with `npm run db
 
 - **What I learned:** I connected a real business database, Neon, with a messy one-year sales sheet, and worked on cleaning it.
 - **What was hard, and how I got past it:** I found organizing it hard, but I did it step by step: 1NF, then 2NF, then 3NF.
-- **What I will learn next on my own:** Next I will cover the next step, step 6: production tools and row-level security.
+- **What I will learn next on my own:** I will learn about Hyperdrive.

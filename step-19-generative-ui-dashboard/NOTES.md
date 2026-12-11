@@ -164,4 +164,4 @@ _Draft from the build and the eval; check it against what Claude and ChatGPT sho
 
 - **What I learned:** In step 19 the dashboard was created with all possible options, for all possible scenarios, with safety and security kept in mind.
 - **What was hard, and how I got past it:** The hardest part was that the dashboard allows 6 panels, and the live check asked for 7. I fixed it by designing 2 dashboards instead of one.
-- **What I will learn next on my own:** Next I will cover the next step, step 20: billing with Stripe plans (in test mode), usage limits for each company, and listing the server in a directory.
+- **What I will learn next on my own:** I will work with a real client.

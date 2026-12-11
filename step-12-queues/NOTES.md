@@ -146,4 +146,4 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 - **What I learned:** I learned Queues: a bulk import of 120 orders that runs in the background.
 - **What was hard, and how I got past it:** I found it hard in the beginning, but both ChatGPT and Claude did it successfully.
-- **What I will learn next on my own:** Next I will cover the next step, step 13: Workflows.
+- **What I will learn next on my own:** I will learn about Workflows.

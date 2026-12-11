@@ -122,4 +122,4 @@ The email address is blurred in all of them.
 
 - **What I learned:** I worked on authentication using Better Auth: companies, and allowing access when connecting.
 - **What was hard, and how I got past it:** I had some difficulty in assigning companies, but I overcame it step by step.
-- **What I will learn next on my own:** Next I will cover the next step, step 5: connecting a real business database, Neon.
+- **What I will learn next on my own:** I will learn about databases and SQL.

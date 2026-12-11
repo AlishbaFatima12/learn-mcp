@@ -266,4 +266,4 @@ The sidebars, with my name and account, are cropped out of all three.
 
 - **What I learned:** I learned production tools: ordering, and row-level security.
 - **What was hard, and how I got past it:** The hard part was working on security, so I broke security on purpose to test it. The tests caught 2 of the breaks, and the 3rd was blocked by the database.
-- **What I will learn next on my own:** Next I will cover the next step, step 7: multi-tenancy.
+- **What I will learn next on my own:** I will learn about multi-tenancy.

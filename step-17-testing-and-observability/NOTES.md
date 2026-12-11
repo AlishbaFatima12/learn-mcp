@@ -165,4 +165,4 @@ So a migration or a test write in one step can no longer change another step's d
 
 - **What I learned:** I learned and worked on evals, tests with 30 prompts, logs and architecture.
 - **What was hard, and how I got past it:** Wrangler and Neon kept failing with "fetch failed" because of my PC's IPv6. A setting fixed it, and it worked.
-- **What I will learn next on my own:** Next I will cover the next step, step 18: deploying and testing.
+- **What I will learn next on my own:** I will learn about the sales dashboard.

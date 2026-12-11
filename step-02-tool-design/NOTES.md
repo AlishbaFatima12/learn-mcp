@@ -66,7 +66,7 @@ npm run deploy
 
 - **What I learned:** I learned the notes tools: create, list, delete and the others.
 - **What was hard, and how I got past it:** I didn't know how to handle it safely. I put strict limits on the notes and their input, and marked the delete tool as dangerous.
-- **What I will learn next on my own:** Next I will cover the next step, step 3: resources and prompts.
+- **What I will learn next on my own:** I will learn about resources and prompts.
 
 ## Checklist
 
