@@ -34,6 +34,7 @@ A copy of the step 17 server, released the way a paying customer's server should
   - `run-evals.mjs` now also writes `evals/results-auto.json` (git-ignored) for the gate.
 - **`npm run smoke -- <env>`** (`scripts/smoke.mjs`) checks `/` (200, with this version and environment), `/mcp` (401 with the resource metadata header) and both discovery documents. It runs after every CI deploy, and after a rollback with `--any-version`.
 - **`TEST-PLAN.md`**: the cross-client manual test plan. It covers all 32 tools and the 4 widgets (sales chart, orders table, order form, task status), plus sign-in, the company picker, tenant isolation and recoverable errors. Each row has a box for claude.ai, Claude Desktop and ChatGPT.
+- **`evals/results-manual.md`** is step 17's sheet, copied with the step. Its 6 filled rows are step 17's manual results; I did not run a new manual eval pass in step 18. Step 18's hand testing in Claude and ChatGPT is the six-prompt pass under "Live test" below and in `TEST-PLAN.md`.
 - **`RELEASE.md`**: the release checklist. It covers versioning, the changelog, backward-compatible migrations, staging and the gate, the approval, a gradual rollout with `wrangler versions upload` / `versions deploy` percentages, what to watch in logs and traces in the first hour, and rollback.
 - **`CHANGELOG.md`**, starting at 1.1.0.
 

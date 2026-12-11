@@ -127,6 +127,7 @@ I typed these myself in each client, connected to the URL above, in a new chat. 
   - The four part 2 misses are all `get_import_status` and `get_report_status`, for a brand-new user who has started no import and no report. Both tools answered with a "none found" error, which is right for that user, but the script counts any error as a fail. The tool choice was right every time.
   - The two test users stay in the D1 sign-in database. Each owns nothing but an empty company.
 - **By hand in Claude and ChatGPT:** see "Live test" above, and section H of `TEST-PLAN.md`.
+- **`evals/results-manual.md`** is step 17's sheet, copied with the step. Its 6 filled rows are step 17's manual results; I did not run a new 30-prompt manual pass in step 19. Step 19's hand testing is the "Live test" section above.
 
 ## Where generative UI helped, and where a fixed UI is better
 
