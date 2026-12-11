@@ -97,8 +97,6 @@ So a migration or a test write in one step can no longer change another step's d
 
 ## Reflection
 
-- **What I learned:**
-  - A confirmation has to be bound to exactly one request (company, user, tool and arguments) and sealed, so a stateless server can trust the retry without remembering anything.
-  - The model is the wrong place to enforce safety. Claude's text said the removal "went through right away", but the server had stopped it until I typed REMOVE in a form the model never saw.
-- **What was hard, and how I got past it:** ChatGPT has no elicitation, so it used the two-call fallback, and the server refused its token twice. At first that looked like a bug. Reading the codec showed that it fails closed whenever anything in the bound request differs, which is the behaviour I want. Making the fallback reliable for models is still to do, and I wrote down what I'd change.
-- **What I will learn next on my own:** how to give models a short, easy-to-copy confirmation code (kept in the user's Durable Object), how to record the codec's refusal reason in the audit log without leaking anything, and how OAuth scopes per tool would sit on top of the company role.
+- **What I learned:** I learned security tightening: confirming before deleting or removing.
+- **What was hard, and how I got past it:** ChatGPT had no confirmation form, so its two-step confirmation was refused twice. That was the safety check working, and step by step it worked fine.
+- **What I will learn next on my own:** Next I will learn testing and observability (step 17).

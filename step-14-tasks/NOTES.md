@@ -129,6 +129,6 @@ So a migration or a test write in one step can no longer change another step's d
 
 ## Reflection
 
-- **What I learned:** a task is just a handle on work that already runs somewhere durable. Here the handle is the Workflow instance ID, and `tasks/get` builds the status from the report row and the Workflow run each time, so the Worker keeps nothing in memory. The same report also has to work for a client without Tasks, so the step 13 tools stay as the fallback.
-- **What was hard, and how I got past it:** Neon was at its 10-branch limit, so step 14 couldn't have its own branch. Step 14 adds no migration, so I pointed its Hyperdrive configs at step 13's branch and wrote down that a later step needing a migration must solve this first. In ChatGPT the status widget kept timing out, but the text answers still followed the report through `get_report_status`, which showed me why the fallback matters.
-- **What I will learn next on my own:** how each client decides whether to declare the Tasks extension, and how to see from the Worker's logs which path a client took (task handle or plain answer).
+- **What I learned:** I learned to run the same report as a task, so the app can follow and cancel it.
+- **What was hard, and how I got past it:** No Neon branch was left, so I used step 13's branch.
+- **What I will learn next on my own:** Next I will learn Events (step 15).

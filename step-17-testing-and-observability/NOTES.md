@@ -163,14 +163,6 @@ So a migration or a test write in one step can no longer change another step's d
 
 ## Reflection
 
-- **What I learned:**
-  - Tests prove the code does what I meant. Evals prove the model picks the right tool from my descriptions.
-  - A snapshot of `tools/list` makes a wording change a decision I make on purpose, not an accident.
-  - An eval of 30 prompts found the same weak spot (the two report tools) that I then saw in ChatGPT.
-- **What was hard, and how I got past it:**
-  - Every Wrangler and Neon call from my machine kept failing with "fetch failed" or "could not reach".
-  - I worked out that IPv6 to Cloudflare and Neon times out from my connection. Running the tools with `NODE_OPTIONS=--dns-result-order=ipv4first` fixed it, and the full test run then passed.
-- **What I will learn next on my own:**
-  - how to run part 2 of the eval through the MCP connector with a test user's token;
-  - how to read widget load times in the traces, to find out why ChatGPT's widgets time out;
-  - which tool-review proposals to apply, measured by rerunning the eval.
+- **What I learned:** I learned and worked on evals, tests with 30 prompts, logs and architecture.
+- **What was hard, and how I got past it:** Wrangler and Neon kept failing with "fetch failed" because of my PC's IPv6. A setting fixed it, and it worked.
+- **What I will learn next on my own:** Next I will learn deploying and testing (step 18).

@@ -105,6 +105,6 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 ## Reflection
 
-- **What I learned:** A Durable Object gives each user one consistent place for small state, so a draft can survive between messages and a rate limit can be exact. The object must be named from the verified company and user, never from tool input, and the MCP handler itself stays stateless. I also saw why a submit should be idempotent: the draft ID stored with the order means a retry can't make a second order.
-- **What was hard, and how I got past it:** Proving the rate limit live. Claude ran the 25 parallel calls and showed exactly 20 succeed and 5 refused with the server's message. ChatGPT hit its own tool-call cap first, so I relied on Claude and the unit test with truly simultaneous calls for the proof. I also learned that the draft is per user, not per app: a draft started in Claude showed up in ChatGPT.
-- **What I will learn next on my own:** How Durable Objects behave under heavy load (one object handles one user's requests in turn), and when Cloudflare's built-in rate-limiting binding would be enough instead.
+- **What I learned:** I learned Durable Objects: a draft order kept for each user, with a limit.
+- **What was hard, and how I got past it:** Claude showed "Couldn't register with sign-in service". In the rate-limit test, 20 calls passed and 5 were refused. I debugged it successfully.
+- **What I will learn next on my own:** Next I will learn Queues (step 12).

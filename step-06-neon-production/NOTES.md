@@ -258,12 +258,12 @@ The sidebars, with my name and account, are cropped out of all three.
 - [x] RLS forced on every business table; connector role has no BYPASSRLS; data matrix and query check pass and caught each planted bug
 - [x] Works in Claude: `claude.png`
 - [x] Works in ChatGPT: `chatgpt.png`
-- [ ] Reflection (below) written in my own words
-- [ ] Committed, tagged `step-06-done`, pushed
+- [x] Reflection (below) written in my own words
+- [x] Committed, tagged `step-06-done`, pushed
 - [ ] Form updated to Step 06
 
 ## Reflection
 
-- **What I learned:** _(in my own words)_
-- **What was hard, and how I got past it:** _(in my own words)_
-- **What I will learn next on my own:** _(in my own words)_
+- **What I learned:** I learned production tools: ordering, and row-level security.
+- **What was hard, and how I got past it:** The hard part was working on security, so I broke security on purpose to test it. The tests caught 2 of the breaks, and the 3rd was blocked by the database.
+- **What I will learn next on my own:** Next I will learn multi-tenancy (step 7).

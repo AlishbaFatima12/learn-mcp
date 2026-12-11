@@ -64,9 +64,9 @@ npm run deploy
 
 ## Reflection
 
-- **What I learned:** The description is the prompt: the model picks a tool only from its name, description, schema and annotations (more above).
-- **What was hard, and how I got past it:** In step 2, I found it hard to think about how I would handle security. I got past it by treating note text as untrusted data, rejecting bad input with tight schemas, and marking the delete tool as destructive.
-- **What I will learn next on my own:** Next I will learn resources and prompts, the other two MCP primitives (step 3).
+- **What I learned:** I learned the notes tools: create, list, delete and the others.
+- **What was hard, and how I got past it:** I didn't know how to handle it safely. I put strict limits on the notes and their input, and marked the delete tool as dangerous.
+- **What I will learn next on my own:** Next I will learn resources and prompts (step 3).
 
 ## Checklist
 
@@ -75,5 +75,5 @@ npm run deploy
 - [x] Deployed; live URL at the top
 - [x] Works in Claude: `claude.png` (Claude chose `create_note` then `list_notes` for "Note that I called Ali… Then list my notes")
 - [x] Works in ChatGPT: `chatgpt.png` (same prompt, same tools; it also found the note Claude had saved, proof that both clients share one KV store, and also that there is no per-user separation until step 04)
-- [ ] Committed, tagged `step-02-done`, pushed
+- [x] Committed, tagged `step-02-done`, pushed
 - [ ] Form updated to Step 02

@@ -114,6 +114,6 @@ So a migration or a test write in one step can no longer change another step's d
 
 ## Reflection
 
-- **What I learned:** an event should be small (IDs and numbers) and travel through a queue, so the request that caused it never waits on a client. Each event needs a stable ID, so a copy can be dropped. And the subscriber's right to hear it has to be checked again at delivery time, not only when they subscribed.
-- **What was hard, and how I got past it:** neither app supported the Events extension in a way my server could use, so the fallback tools carried the whole test. The first run also showed no events at all, because neither app actually created the order. Asking for the order explicitly, with the customer taken from an existing order, made the events appear in both apps.
-- **What I will learn next on my own:** webhook delivery end to end (ChatGPT lists Events as "Webhook"), and how to keep one long-lived stream per subscription for push delivery without holding state in the Worker.
+- **What I learned:** I learned alerts and notifications for huge orders and sales targets.
+- **What was hard, and how I got past it:** Neither app supported it fully, so the fallback tools were used. At first there was no alert, but after the order was created it worked.
+- **What I will learn next on my own:** Next I will learn security hardening (step 16).

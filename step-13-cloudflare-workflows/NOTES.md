@@ -137,6 +137,6 @@ So a migration or a test write in one step can no longer change another step's d
 
 ## Reflection
 
-- **What I learned:** A Workflow runs one job as named steps that Cloudflare saves as they finish, so a run can wait days for a person and pick up where it stopped. The tool only starts the run and returns an ID, and a status tool lets the model check later instead of holding a request open. Right before publishing, the last step checks again that the approver is still an admin and the starter still a member, because rights can change during a long wait.
-- **What was hard, and how I got past it:** Two things outside the code. Neon's free plan ran out of branches, so the tests now use throwaway databases on the step's own branch. And sign-in failed at first because the new step's sign-in database had no accounts; copying them from step 12 fixed it. In both clients the model stopped before approving and asked me, which is what an approval step is for.
-- **What I will learn next on my own:** How MCP Tasks (step 14) can wrap this same Workflow, so the client follows the job itself instead of the model polling a status tool. 
+- **What I learned:** I learned admin approval with Workflows.
+- **What was hard, and how I got past it:** Sign-in failed because the new step had no accounts, and the Neon free plan ran out of branches, but I solved it successfully, step by step.
+- **What I will learn next on my own:** Next I will learn Tasks (step 14).

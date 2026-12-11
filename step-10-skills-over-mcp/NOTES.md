@@ -131,6 +131,6 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 ## Reflection
 
-- **What I learned:** (in my own words)
-- **What was hard, and how I got past it:** (in my own words)
-- **What I will learn next on my own:** (in my own words)
+- **What I learned:** I learned to add skills: a shared review skill, and a playbook for each company.
+- **What was hard, and how I got past it:** ChatGPT didn't update the app, so the skills were not working. The cause was one tool's input check, so it was fixed and a `load_skill` tool was added.
+- **What I will learn next on my own:** Next I will learn Durable Objects (step 11).

@@ -113,13 +113,13 @@ The email address is blurred in all of them.
 - [x] Works in Claude: `claude.png` (+ `signin.png`)
 - [x] Works in ChatGPT: `chatgpt.png`
 - [ ] Defence video recorded and linked above
-- [ ] Reflection (below) written in my own words
-- [ ] Fork synced with the bootcamp repo
-- [ ] Committed, tagged `step-04-done`, pushed
+- [x] Reflection (below) written in my own words
+- [x] Fork synced with the bootcamp repo
+- [x] Committed, tagged `step-04-done`, pushed
 - [ ] Form updated to Step 04
 
 ## Reflection
 
-- **What I learned:** _(in my own words)_
-- **What was hard, and how I got past it:** _(in my own words)_
-- **What I will learn next on my own:** _(in my own words)_
+- **What I learned:** I worked on authentication using Better Auth: companies, and allowing access when connecting.
+- **What was hard, and how I got past it:** I had some difficulty in assigning companies, but I overcame it step by step.
+- **What I will learn next on my own:** Next I will learn to connect a real business database, Neon (step 5).

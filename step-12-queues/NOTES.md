@@ -144,6 +144,6 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 ## Reflection
 
-- **What I learned:** A queue lets a tool answer at once and do the slow work in the background, in small batches. Because a message can arrive twice, every write must be safe to repeat: here the key on import line means one line makes one order, however often its batch is delivered. Each message carries the company and user, and the consumer checks them again before it writes, because the person may have lost the right to import since the tool call.
-- **What was hard, and how I got past it:** Knowing when an import was really done. Claude kept checking until 120 of 120, but ChatGPT stopped at 0 of 120 while my second import waited behind Claude's on the same queue. I checked the `imports` table in Neon and saw it finished with 120 orders. That is why `get_import_status` exists: the model can always ask again instead of guessing.
-- **What I will learn next on my own:** How to tune a queue's batch size, concurrency and retries for a bigger import, and how the File Uploads extension would let a CSV skip the model's context.
+- **What I learned:** I learned Queues: a bulk import of 120 orders that runs in the background.
+- **What was hard, and how I got past it:** I found it hard in the beginning, but both ChatGPT and Claude did it successfully.
+- **What I will learn next on my own:** Next I will learn Workflows (step 13).

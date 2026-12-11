@@ -60,8 +60,8 @@ The test sends **20 concurrent `greet` calls** with different names and checks t
 
 ## Reflection
 
-- **What I learned:** How a remote MCP server works with no handshake: every request carries its own protocol version and routing headers, and the server is built fresh for each request (the fixes are listed above).
-- **What was hard, and how I got past it:** In step 1, I found it hard to connect the MCP server to Claude and ChatGPT. I got past it by fixing the errors one at a time (listed above) until both clients called `greet` and `get_time`.
+- **What I learned:** I built my very first MCP server and connected it to Claude and ChatGPT.
+- **What was hard, and how I got past it:** I got errors like missing headers and a missing protocol version. I solved them one by one until the app called `greet`.
 - **What I will learn next on my own:** Next I will learn how to design good tools (step 2).
 
 ## Checklist
@@ -71,5 +71,5 @@ The test sends **20 concurrent `greet` calls** with different names and checks t
 - [x] Deployed; live URL at the top of this file
 - [x] Works in Claude: `claude.png` (custom connector on claude.ai; Claude called `greet` and `get_time` after I allowed the tool)
 - [x] Works in ChatGPT: `chatgpt.png` (added under **Plugins → Add → Add custom MCP server**, Authentication: No authentication; ChatGPT called `greet` and `get_time`)
-- [ ] Committed, tagged `step-01-done` and pushed in GitHub Desktop
+- [x] Committed, tagged `step-01-done` and pushed in GitHub Desktop
 - [ ] Form submitted or updated

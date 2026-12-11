@@ -278,12 +278,12 @@ Both answers match the database. My company got the sample data with `npm run db
 - [x] 1NF, 2NF and 3NF walkthrough and ER diagram (above)
 - [x] Works in Claude: `claude.png`
 - [x] Works in ChatGPT: `chatgpt.png`
-- [ ] Reflection (below) written in my own words
-- [ ] Committed, tagged `step-05-done`, pushed
+- [x] Reflection (below) written in my own words
+- [x] Committed, tagged `step-05-done`, pushed
 - [ ] Form updated to Step 05
 
 ## Reflection
 
-- **What I learned:** _(in my own words)_
-- **What was hard, and how I got past it:** _(in my own words)_
-- **What I will learn next on my own:** _(in my own words)_
+- **What I learned:** I connected a real business database, Neon, with a messy one-year sales sheet, and worked on cleaning it.
+- **What was hard, and how I got past it:** I found organizing it hard, but I did it step by step: 1NF, then 2NF, then 3NF.
+- **What I will learn next on my own:** Next I will learn production tools and row-level security (step 6).

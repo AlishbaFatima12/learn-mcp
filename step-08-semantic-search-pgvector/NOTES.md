@@ -132,9 +132,9 @@ Screenshots: [claude.png](claude.png) (Lahore) and [chatgpt.png](chatgpt.png) (I
 
 ## Reflection
 
-- **What I learned:** (in my own words)
-- **What was hard:** (in my own words)
-- **What I will learn next:** (in my own words)
+- **What I learned:** I learned to search by meaning for product information and policies, and to answer "I don't know" when nothing matches.
+- **What was hard, and how I got past it:** ChatGPT had trouble with user02: it had no reconnect option, so I reinstalled the app and tried again, and it worked.
+- **What I will learn next on my own:** Next I will learn screens inside the chat (step 9).
 
 ## Project defence
 

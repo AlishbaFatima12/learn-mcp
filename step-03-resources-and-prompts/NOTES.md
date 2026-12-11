@@ -90,9 +90,9 @@ npm run deploy
 
 ## Reflection
 
-- **What I learned:** MCP has three primitives, each controlled by someone different: tools by the model, resources by the app, and prompts by the user.
-- **What was hard, and how I got past it:** In step 3, I found it difficult to connect companies: every user still shared the same notes. I got past it by writing it down as a known limit, because step 4 adds sign-in and companies so each company's notes stay separate.
-- **What I will learn next on my own:** Next I will learn sign-in with Better Auth, and companies (tenants) with roles (step 4).
+- **What I learned:** I learned that the same notes can be offered as resources, with a ready-made prompt that summarizes them.
+- **What was hard, and how I got past it:** Every user shared the same notes. I wrote it down as a known limit, and it was fixed in step 4.
+- **What I will learn next on my own:** Next I will learn sign-in, companies and roles (step 4).
 
 ## Checklist
 
@@ -101,5 +101,5 @@ npm run deploy
 - [x] Deployed; live URL at the top
 - [x] Works in Claude: `claude.png` (a note attached as a resource and answered from it), `claude-prompt-form.png` and `claude-prompt.png` (the `summarize_notes` prompt with `tag = call`)
 - [x] Works in ChatGPT: `chatgpt.png` (tools only: it called `list_notes` and `get_note`, grouped the call notes by customer with the Friday follow-up, and noticed the duplicate note without deleting it)
-- [ ] Committed, tagged `step-03-done`, pushed
+- [x] Committed, tagged `step-03-done`, pushed
 - [ ] Form updated to Step 03
