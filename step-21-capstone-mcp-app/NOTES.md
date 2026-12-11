@@ -130,7 +130,7 @@ The one miss in both parts is `reorder-form`: the model called `load_skill` firs
 
 | Client | Prompt | What happened |
 | --- | --- | --- |
-| Claude | "Which company is this chat using?", "What's in stock right now?", "What should we reorder this week?" (11 Dec 2026, signed in to A&U EnergyDynamics as manager) | `list_my_companies`: A&U EnergyDynamics, manager (Lahore Distributors listed but not current). `list_stock`: the stock table, 43 products, 6 low, then a short list of the six low items. For the reorder question Claude listed the purchase orders and opened `show_inventory_dashboard` (stock value PKR 18,644,630, 43 products, 6 low, 0 out, value by category, "Needs attention" table) instead of the reorder form. That's the same miss as the eval's `reorder-form` case; noted under Findings in TEST-PLAN.md. |
+| Claude | "Which company is this chat using?", "What's in stock right now?", "What should we reorder this week?" (11 Dec 2026, signed in to A&U EnergyDynamics as manager) | `list_my_companies`: A&U EnergyDynamics, manager (Lahore Distributors listed but not current). `list_stock`: the stock table, 43 products, 6 low, then a short list of the six low items. For the reorder question Claude listed the purchase orders and opened `show_inventory_dashboard` (stock value PKR 18,644,630, 43 products, 6 low, 0 out, value by category, "Needs attention" table) instead of the reorder form. That's the same miss as the eval's `reorder-form` case. **Fixed the same day** (the reorder form tool now claims every what-to-reorder question; the weekly-review skill only runs when asked for by name). Retested in a new chat: the reorder form opened. Details under Findings in TEST-PLAN.md. |
 | ChatGPT | The same three, then "Where is PO-1003? Has it arrived?" and "How is the stockroom doing this month?" | The company table (A&U current, manager in both). The stock table (43 products, 6 low). **The reorder form** (5 products not yet on order, grouped by supplier, e.g. Electro Protect Traders: DC surge protector, 4 on hand, order 30, PKR 72,000). The PO-1003 card (Sunrise Solar Distributors, sent, PKR 1,653,800, delivery expected 2026-12-12, not yet received). The dashboard with the same numbers as Claude's. |
 
 The catalogue is sample data in A&U's product range, not the store's real stock (see "Sample data" below).
@@ -209,7 +209,7 @@ The price actually offered to A&U, and his reaction, are in CLIENT.md.
 
 ## Which service I would sell first
 
-_Draft for you to rewrite in your own words, after the required reading ("Sell the work, not the software" and the three pages after it):_ I would sell **"stock never runs out"** as a result, to small solar and electrical shops like A&U. The app watches stock, proposes the reorder by the shop's own rules, and chases late deliveries. The price would be **per order handled**: for example PKR 500 for each purchase order raised, approved and received through the app, with a monthly minimum of PKR 10,000. The shop pays for orders that arrived on time, not for software.
+I agree with selling this first: stock should never run out, because running out affects the company's reputation. I would sell **"stock never runs out"** as a result, to small solar and electrical shops like A&U. The app watches stock, proposes the reorder by the shop's own rules, and chases late deliveries. The price would be **per order handled**: for example PKR 500 for each purchase order raised, approved and received through the app, with a monthly minimum of PKR 10,000. The shop pays for orders that arrived on time, not for software.
 
 ## Skipped or done by hand
 
@@ -231,6 +231,6 @@ _Draft for you to rewrite in your own words, after the required reading ("Sell t
 
 ## Reflection
 
-- **What I learned:** _in your own words_
-- **What was hard, and how I got past it:** _in your own words_
-- **What I will learn next on my own:** _in your own words_
+- **What I learned:** From this I learned to deal with a real client and to manage his business.
+- **What was hard, and how I got past it:** The hardest part was that the tests and evals took time, but gradually everything was done properly.
+- **What I will learn next on my own:** I will find real clients and work for them.

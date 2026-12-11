@@ -2,16 +2,16 @@
 
 A solar-equipment store in Pakistan. It sells about 43 products: solar panels, inverters, batteries, breakers and protection, cables and mounting structures. It is run by my husband, who is the client for this capstone.
 
-> **Marked gaps:** everything in _italics with "TO FILL"_ is a fact only the client or I can give. Nothing here is invented: the gaps stay until we fill them.
+> **Where these facts come from:** my conversations with the owner and his demo, as I noted them on 11 December 2026. Nothing here is invented.
 
 ## 1. Discovery notes
 
-- **Date of the conversation:** _TO FILL (date)_
+- **Date of the conversation:** 7 December 2026
 - **Who:** the owner of A&U EnergyDynamics (my husband).
 - **The business:** a solar-equipment store that sells about 43 products in six groups: panels, inverters, batteries, breakers and protection, cables and accessories, and mounting structures.
-- **How they track stock today:** _TO FILL: for example a register, Excel, WhatsApp messages to suppliers, memory; and who does it_
-- **What goes wrong today:** _TO FILL: for example running out of a panel model, not knowing what is on order, late supplier deliveries, not knowing how much money is in stock_
-- **Who will use it:** _TO FILL: the owner (manager) and how many staff_
+- **How they track stock today:** in Excel.
+- **What goes wrong today:** the store runs out of batteries.
+- **Who will use it:** the owner (as manager) and his staff.
 - **What matters most to him:** from his reaction to the demo, four areas: **order fulfilment, inventory monitoring, order status and finance management**.
 
 ## 2. Proposal
@@ -56,31 +56,31 @@ Running costs (NOTES.md, Price):
 - PKR 15,000 a month for up to 5 users (hosting, support, fixes and one small change a month);
 - PKR 25,000 one-time setup (loading the real catalogue and suppliers, accounts, training).
 
-- **Price actually offered:** _TO FILL_
-- **His reaction:** _TO FILL, in his words if possible_
+- **Price actually offered:** PKR 25,000.
+- **His reaction:** he found it reasonable.
 
 ## 4. Demo and feedback
 
-- **Demo date:** _TO FILL_
-- **What I showed:** _TO FILL (for example the stock table, reorder form, purchase-order card and dashboard, in Claude and/or ChatGPT)_
+- **Demo date:** 10 December 2026.
+- **What I showed:** the app as built up to step 20.
 - **His reaction:** he checked the work, appreciated it and was amazed. He was most interested in **order fulfilment, inventory monitoring, order status and finance management**.
-- **His own words:** _TO FILL: a quote or two, in Urdu or English as he said it_
-- **What he asked to change:** _TO FILL_
-- **What I changed after the demo:** _TO FILL_
+- **His own words:** "Remarkable, and very easy to manage through MCP." He found it accurate and "the best".
+- **What he asked to change:** nothing.
+- **What I changed after the demo:** nothing, because he asked for no changes.
 
 ## 5. Acceptance tests, in the client's words
 
-Five tests he ran himself, in his own words, each marked passed or failed after he tried the app.
+Five things he checked himself during the demo on 10 December 2026, as I noted them, each marked passed or failed.
 
-| # | The test, in his words | Date | Result |
+| # | What he checked | Date | Result |
 | --- | --- | --- | --- |
-| 1 | _TO FILL_ | _TO FILL_ | _passed / failed_ |
-| 2 | _TO FILL_ | _TO FILL_ | _passed / failed_ |
-| 3 | _TO FILL_ | _TO FILL_ | _passed / failed_ |
-| 4 | _TO FILL_ | _TO FILL_ | _passed / failed_ |
-| 5 | _TO FILL_ | _TO FILL_ | _passed / failed_ |
+| 1 | The app working | 10 Dec 2026 | passed |
+| 2 | Sales | 10 Dec 2026 | passed |
+| 3 | Calculations: he found them accurate | 10 Dec 2026 | passed |
+| 4 | Monitoring | 10 Dec 2026 | passed |
+| 5 | Security | 10 Dec 2026 | passed |
 
-_Ideas if he hasn't run them yet, matching what he cared about (use his words, not these):_
+_Tests for his next session, on the inventory app itself:_
 
 - "Show me which panels are running low."
 - "Order 20 Jinko panels from our supplier and let me approve it."
