@@ -92,7 +92,7 @@ npm run deploy
 
 - **What I learned:** I learned that the same notes can be offered as resources, with a ready-made prompt that summarizes them.
 - **What was hard, and how I got past it:** Every user shared the same notes. I wrote it down as a known limit, and it was fixed in step 4.
-- **What I will learn next on my own:** Next I will learn sign-in, companies and roles (step 4).
+- **What I will learn next on my own:** Next I will cover the next step, step 4: sign-in, companies and roles.
 
 ## Checklist
 

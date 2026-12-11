@@ -69,4 +69,4 @@ The same widget page renders in both hosts, each in its own theme, through the s
 
 - **What I learned:** I learned to make an order form: a screen inside the chat.
 - **What was hard, and how I got past it:** I found it difficult to put in and manage the features and options, but I did it step by step.
-- **What I will learn next on my own:** Next I will learn skills (step 10).
+- **What I will learn next on my own:** Next I will cover the next step, step 10: skills.

@@ -107,4 +107,4 @@ Typed by me in each client, connected to the live URL above (screenshots `claude
 
 - **What I learned:** I learned Durable Objects: a draft order kept for each user, with a limit.
 - **What was hard, and how I got past it:** Claude showed "Couldn't register with sign-in service". In the rate-limit test, 20 calls passed and 5 were refused. I debugged it successfully.
-- **What I will learn next on my own:** Next I will learn Queues (step 12).
+- **What I will learn next on my own:** Next I will cover the next step, step 12: Queues.

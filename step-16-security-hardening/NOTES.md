@@ -99,4 +99,4 @@ So a migration or a test write in one step can no longer change another step's d
 
 - **What I learned:** I learned security tightening: confirming before deleting or removing.
 - **What was hard, and how I got past it:** ChatGPT had no confirmation form, so its two-step confirmation was refused twice. That was the safety check working, and step by step it worked fine.
-- **What I will learn next on my own:** Next I will learn testing and observability (step 17).
+- **What I will learn next on my own:** Next I will cover the next step, step 17: testing and observability.

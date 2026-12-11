@@ -139,4 +139,4 @@ So a migration or a test write in one step can no longer change another step's d
 
 - **What I learned:** I learned admin approval with Workflows.
 - **What was hard, and how I got past it:** Sign-in failed because the new step had no accounts, and the Neon free plan ran out of branches, but I solved it successfully, step by step.
-- **What I will learn next on my own:** Next I will learn Tasks (step 14).
+- **What I will learn next on my own:** Next I will cover the next step, step 14: Tasks.

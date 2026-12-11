@@ -86,4 +86,4 @@ Deploy: `npx wrangler d1 migrations apply DB --remote`, `npx wrangler secret put
 
 - **What I learned:** I learned how to keep each company's data separate, and how signing in works for an admin and for a contributor (member).
 - **What was hard:** the signing-in process on both Claude and ChatGPT. I got past it by removing the ChatGPT app and reconnecting with my second email, through "Use another account".
-- **What I will learn next:** semantic search, in step 8.
+- **What I will learn next on my own:** Next I will cover the next step, step 8: semantic search.

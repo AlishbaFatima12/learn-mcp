@@ -62,7 +62,7 @@ The test sends **20 concurrent `greet` calls** with different names and checks t
 
 - **What I learned:** I built my very first MCP server and connected it to Claude and ChatGPT.
 - **What was hard, and how I got past it:** I got errors like missing headers and a missing protocol version. I solved them one by one until the app called `greet`.
-- **What I will learn next on my own:** Next I will learn how to design good tools (step 2).
+- **What I will learn next on my own:** Next I will cover the next step, step 2: how to design good tools.
 
 ## Checklist
 
