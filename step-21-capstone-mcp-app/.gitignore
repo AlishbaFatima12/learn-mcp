@@ -1,0 +1,7 @@
+# Build output of npm run build:widgets
+src/widgets.generated.ts
+dist/
+src/skills.generated.ts
+*.log
+# Written by each eval run (npm run evals)
+evals/results-auto.json

@@ -1,0 +1,83 @@
+/* The host's own variables (set by useHostStyles) win; the fallbacks keep the
+   widget readable in a host that sends none, in light and dark. */
+:root {
+  color-scheme: light dark;
+  --fg: var(--color-text-primary, light-dark(#1f2328, #e6e6e6));
+  --muted: var(--color-text-secondary, light-dark(#59636e, #a0a0a0));
+  --bg: var(--color-background-primary, transparent);
+  --panel: var(--color-background-secondary, light-dark(#f6f8fa, #2a2a2a));
+  --line: var(--color-border-primary, light-dark(#d1d9e0, #444));
+  --accent: light-dark(#0969da, #4ea1ff);
+  --bad: light-dark(#cf222e, #ff7b72);
+  --good: light-dark(#1a7f37, #56d364);
+  --flag: light-dark(#fff8c5, #4a4000);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 12px;
+  font: 14px/1.45 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--fg);
+  background: var(--bg);
+}
+h2 { font-size: 15px; margin: 0 0 8px; }
+.sub { color: var(--muted); font-size: 12px; }
+.message { margin: 4px 0; }
+.message.error { color: var(--bad); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+td.num, th.num { text-align: right; }
+tr.large td { background: var(--flag); }
+tr.order { cursor: pointer; }
+tr.order:hover td { background: var(--panel); }
+tr.lines td { background: var(--panel); font-size: 13px; }
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.link { border: none; background: none; color: var(--accent); padding: 0 4px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+select, input {
+  font: inherit;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+.bars { display: grid; gap: 6px; }
+.bar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; gap: 8px; align-items: center; }
+.bar .track { background: var(--panel); border-radius: 4px; height: 18px; overflow: hidden; }
+.bar .fill { background: var(--accent); height: 100%; }
+.bar .value { font-variant-numeric: tabular-nums; font-size: 13px; }
+.totals { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.totals b { display: block; font-size: 16px; }
+.ok { color: var(--good); }
+/* Step 19: the library's parts (widgets/lib.tsx). */
+.bar .fill { display: block; }
+.card { margin: 0 0 14px; }
+.card + .card { padding-top: 12px; border-top: 1px solid var(--line); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.kpi { display: grid; gap: 2px; padding: 10px; border-radius: 8px; background: var(--panel); }
+.kpi b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.bad { color: var(--bad); }
+.dashboard h1 { font-size: 17px; margin: 0 0 4px; }
+.bar .fill.full { background: var(--bad); }
+/* Step 21: stock statuses and the purchase-order timeline. */
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--panel); }
+.pill.low { background: var(--flag); }
+.pill.out, .pill.overdue, .pill.rejected, .pill.cancelled, .pill.expired { color: var(--bad); border: 1px solid var(--bad); }
+.pill.received, .pill.ok { color: var(--good); border: 1px solid var(--good); }
+ol.timeline { margin: 6px 0; padding-left: 18px; }
+ol.timeline li { margin: 2px 0; }
+ol.timeline li.todo { color: var(--muted); }
+input.qty { width: 80px; }

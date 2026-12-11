@@ -1,0 +1,112 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Step 21: Stockroom Inventory, with three environments (as step 18 set up):
+  //
+  //   dev         the top level below: `npm run dev` and the tests, on your
+  //               machine only. Never deployed: D1, the queue and the Workflow
+  //               are Wrangler's local versions, and Hyperdrive uses the local
+  //               connection strings in the git-ignored .env (step21_dev and
+  //               step21_dev_enterprise on Neon branch step-13). The IDs at the
+  //               top level are therefore placeholders, not real resources.
+  //   staging     `npm run deploy:staging` -> learn-mcp-step-21-staging
+  //   production  `npm run deploy` (or CI after a person approves) -> learn-mcp-step-21
+  //
+  // Every resource is this step's own: no other step reads or writes it.
+  // Created with:
+  //   npx wrangler d1 create learn-mcp-step-21-auth            (and learn-mcp-step-21-staging-auth)
+  //   npx wrangler queues create learn-mcp-step-21-events      (and -events-dlq, and the staging pair)
+  //   npx wrangler hyperdrive create learn-mcp-step-21 --connection-string="postgresql://stockroom_app:<password>@<direct host>/step21?sslmode=require" --caching-disabled
+  //     (and learn-mcp-step-21-enterprise -> step21_enterprise, and the staging pair -> step21_staging*)
+  // Secrets (BETTER_AUTH_SECRET, CONFIRM_STATE_KEY) are set per environment with
+  // `npx wrangler secret put <NAME> --env <staging|production>` and never appear here.
+  // The IDs below are identifiers, not secrets; the password lives in Hyperdrive.
+  "name": "learn-mcp-step-21-dev",
+  "main": "src/index.ts",
+  // The day this step was created (UTC). Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-10",
+  // Served only at its workers.dev URL: no extra public preview URL per version.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Step 17: Workers Logs and traces, every request sampled (inherited by every environment).
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // `wrangler dev` and the tests override BETTER_AUTH_URL from .dev.vars.
+  "vars": { "BETTER_AUTH_URL": "http://localhost:8787", "ENVIRONMENT": "dev" },
+  // Step 16: a per-user limit on every tool call, keyed org:<orgId>:user:<userId>.
+  "ratelimits": [{ "name": "TOOL_CALLS", "namespace_id": "3021", "simple": { "limit": 240, "period": 60 } }],
+  // Sign-in data and the tenant registry (local D1 in dev).
+  "d1_databases": [{ "binding": "DB", "database_name": "learn-mcp-step-21-dev-auth", "database_id": "local-only-learn-mcp-step-21-dev-auth", "migrations_dir": "migrations" }],
+  // Shared tier and the dedicated (enterprise) company's database. Locally these
+  // come from CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_* in .env.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000021", "localConnectionString": "postgresql://set-in-dotenv:x@localhost:5432/step21_dev" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "00000000000000000000000000002121", "localConnectionString": "postgresql://set-in-dotenv:x@localhost:5432/step21_dev_enterprise" }
+  ],
+  // Event subscriptions and inboxes per user, subscriber list and audit log per company.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Events (step 15), with a dead-letter queue. The step number is in the
+  // name: a queue has one consumer, so a shared name would let another step take its messages.
+  "queues": {
+    "producers": [{ "binding": "EVENTS", "queue": "learn-mcp-step-21-dev-events" }],
+    "consumers": [
+      { "queue": "learn-mcp-step-21-dev-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-21-dev-events-dlq" },
+      { "queue": "learn-mcp-step-21-dev-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 1 }
+    ]
+  },
+  // Purchase-order approval and delivery wait (the Workflows extra).
+  "workflows": [{ "name": "learn-mcp-step-21-dev-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+
+  "env": {
+    // step21_staging and step21_staging_enterprise on branch step-13.
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.alishbafatima25.workers.dev", "ENVIRONMENT": "staging" },
+      "ratelimits": [{ "name": "TOOL_CALLS", "namespace_id": "2021", "simple": { "limit": 240, "period": 60 } }],
+      "d1_databases": [{ "binding": "DB", "database_name": "learn-mcp-step-21-staging-auth", "database_id": "72e8239a-4bdc-420b-9aee-b922386d13dc", "migrations_dir": "migrations" }],
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "306021e438a2417caa80a00b838374bc" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "2fe14481cf6040e98f38cc2b68b09458" }
+      ],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+      "queues": {
+        "producers": [{ "binding": "EVENTS", "queue": "learn-mcp-step-21-staging-events" }],
+        "consumers": [
+          { "queue": "learn-mcp-step-21-staging-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-21-staging-events-dlq" },
+          { "queue": "learn-mcp-step-21-staging-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 1 }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-step-21-staging-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }]
+    },
+    // Production keeps the step's plain name, so its URL is the one in NOTES.md.
+    // step21 and step21_enterprise on branch step-13.
+    "production": {
+      "name": "learn-mcp-step-21",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-21.alishbafatima25.workers.dev", "ENVIRONMENT": "production" },
+      "ratelimits": [{ "name": "TOOL_CALLS", "namespace_id": "1021", "simple": { "limit": 240, "period": 60 } }],
+      "d1_databases": [{ "binding": "DB", "database_name": "learn-mcp-step-21-auth", "database_id": "26afe4c3-8427-4901-bc4f-9fa62d8f1195", "migrations_dir": "migrations" }],
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "9e0449cc125544d884e51f63d68eebde" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "7af0e13c166c41f38d6967a101dc2bdc" }
+      ],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+      "queues": {
+        "producers": [{ "binding": "EVENTS", "queue": "learn-mcp-step-21-events" }],
+        "consumers": [
+          { "queue": "learn-mcp-step-21-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "dead_letter_queue": "learn-mcp-step-21-events-dlq" },
+          { "queue": "learn-mcp-step-21-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 1 }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-step-21-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }]
+    }
+  }
+}

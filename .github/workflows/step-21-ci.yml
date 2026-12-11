@@ -1,0 +1,183 @@
+# Step 21 (capstone: Stockroom Inventory) CI/CD. On every push and pull
+# request that touches the step:
+#
+#   checks  no secrets needed: the architecture check (scripts/check-architecture.sh,
+#           18 searches), a typecheck from a fresh clone, and the 25-prompt eval
+#           set's fit to the tools (no model called).
+#   tests   the whole Vitest suite in the Workers runtime: inventory, purchase-order
+#           Workflow, events, security (R1 to R7), the cross-tenant suite
+#           (test/tenancy/) and the tool contract, on throwaway test_* databases
+#           on Neon branch step-13 (scripts/test-with-branch.mjs drops them after).
+#
+# Then, only for a push to main, in order:
+#
+#   deploy-staging     migrates staging's sign-in D1 and Neon databases
+#                      (step21_staging, step21_staging_enterprise), deploys
+#                      learn-mcp-step-21-staging, smoke-checks it, then runs the
+#                      two-user live cross-tenant check against it (new test users
+#                      in new, empty companies on STAGING; no evals, so no API cost).
+#   deploy-production  needs deploy-staging AND a person's approval: it runs in the
+#                      GitHub environment "production", whose required reviewer
+#                      must click Approve. Migrates production's D1 and Neon
+#                      databases (step21, step21_enterprise), deploys learn-mcp-step-21
+#                      tagged with the package.json version, then smoke-checks it.
+#                      Rollback: RELEASE.md.
+#
+# Repository secrets (already set for step 18): NEON_API_KEY, NEON_PROJECT_ID,
+# APP_DB_PASSWORD, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The Worker's
+# own secrets (BETTER_AUTH_SECRET, CONFIRM_STATE_KEY) are set once per
+# environment with `wrangler secret put`, never stored in GitHub.
+# A job whose secret is missing fails and says which: it never skips silently.
+name: step-21 CI/CD
+
+on:
+  push:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-ci.yml"
+  pull_request:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # A fresh clone must type-check without the git-ignored .dev.vars.
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Eval set fits the tools (no model called)
+        run: npm run evals:check
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # One run at a time on the shared test compute (every step's CI uses this group).
+    concurrency:
+      group: neon-step-13-tests
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+      APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Neon secrets
+        run: |
+          for name in NEON_API_KEY NEON_PROJECT_ID APP_DB_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set, so the tests (and the cross-tenant suite) can't run."
+              exit 1
+            fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Tests in the Workers runtime (unit, Workflow, events, security, cross-tenant, tool contract)
+        run: npm test
+
+  deploy-staging:
+    needs: [checks, tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://learn-mcp-step-21-staging.alishbafatima25.workers.dev
+    concurrency:
+      group: step-21-release-staging
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Cloudflare and Neon secrets
+        run: |
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEON_API_KEY NEON_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set, so staging can't be deployed."; exit 1; fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      # Schema first, code second: a new column exists before the code that reads it.
+      - name: Migrate staging's sign-in D1
+        run: npm run db:auth:migrate -- --env staging
+      - name: Migrate staging's Neon databases
+        run: npm run db:migrate:env -- staging
+      - name: Deploy staging
+        run: npm run deploy:staging
+      - name: Smoke check
+        run: npm run smoke -- staging
+      - name: Live two-user cross-tenant check (no evals)
+        run: npm run check:live -- staging
+
+  deploy-production:
+    needs: [deploy-staging]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The manual approval: this environment's required reviewer must approve
+    # before the job starts (Settings > Environments > production).
+    environment:
+      name: production
+      url: https://learn-mcp-step-21.alishbafatima25.workers.dev
+    concurrency:
+      group: step-21-release-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Needs the Cloudflare and Neon secrets
+        run: |
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEON_API_KEY NEON_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set, so production can't be deployed."; exit 1; fi
+          done
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Migrate production's sign-in D1
+        run: npm run db:auth:migrate -- --env production
+      - name: Migrate production's Neon databases
+        run: npm run db:migrate:env -- production
+      - name: Deploy, tagged with the version
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          npm run build
+          npx wrangler deploy --env production --tag "$VERSION" --message "$VERSION commit ${GITHUB_SHA::7}"
+      - name: Smoke check
+        run: npm run smoke -- production
