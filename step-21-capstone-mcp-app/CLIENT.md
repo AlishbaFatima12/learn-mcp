@@ -92,7 +92,15 @@ The demo above was on the step 20 sales app. On 14 December 2026 the owner ran h
 | 4 | "Tell me how much money is sitting in stock and what we sold this month." | `show_inventory_dashboard`: PKR 18.64M of stock at cost (PKR 21.21M at sale prices), PKR 4.65M sold this month. | passed |
 | 5 | "My shop boy must not be able to approve an order." | On the staff account, "Approve PO-1006." and "Set the stock of PNL-JNK-585 to 10." were both **refused** ("Your stockroom account has staff access, and both changes need a manager"). Afterwards PO-1006 was still waiting for approval and the stock was still 86. | passed |
 
-**All 5 passed.** Test 2 asked a question first (the full-pallet rule) and was finished in the same chat once he answered. His own words on this session are not recorded yet.
+**All 5 passed.** Test 2 asked a question first (the full-pallet rule) and was finished in the same chat once he answered.
+
+**His words after the session** (14 December 2026, as he gave them to me, unedited):
+
+- *What do you think of the inventory app?* "The app is fantastic, the one I could ever wonder to make my business too easy to handle."
+- *Do you accept it for your shop?* "Yes, I am going to use it for my brand."
+- *Would you change anything?* "For now I will learn and implement its settings, later onwards I will think about the change."
+
+**Accepted:** yes, with no changes requested for now.
 
 ## 6. Next steps
 
