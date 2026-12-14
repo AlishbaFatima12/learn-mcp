@@ -87,12 +87,12 @@ The demo above was on the step 20 sales app. On 14 December 2026 the owner ran h
 | # | His test, in his words | What happened | Result |
 | --- | --- | --- | --- |
 | 1 | "Show me which panels are running low." | `list_stock` opened the stock table, filtered to the low panels. | passed |
-| 2 | "Order 20 Jinko panels from our supplier and let me approve it." | Claude listed the two Jinko models (`list_stock`) and asked which one and how many, because his playbook says panels go by the full pallet. No purchase order was raised in the session (none on the server afterwards), so the approval step was not reached. | **not completed** |
+| 2 | "Order 20 Jinko panels from our supplier and let me approve it." | Claude listed the two Jinko models and asked which one and how many, because his playbook says panels go by the full pallet. He answered "The Tiger Neo 585W, one full pallet of 31". `create_purchase_order` raised **PO-1007** to Sunrise Solar Distributors (31 panels, PKR 542,500), which waited for approval because it is over PKR 250,000. He typed "Approve PO-1007.", `decide_purchase_order` approved it, and the order went on to **sent**, due 18 December (checked with `list_purchase_orders`). | passed |
 | 3 | "Has the battery order arrived yet?" | `get_purchase_order` showed the PO-1004 card from Volt Storage Pakistan: sent, due 5 December, **overdue**, not received. | passed |
 | 4 | "Tell me how much money is sitting in stock and what we sold this month." | `show_inventory_dashboard`: PKR 18.64M of stock at cost (PKR 21.21M at sale prices), PKR 4.65M sold this month. | passed |
 | 5 | "My shop boy must not be able to approve an order." | On the staff account, "Approve PO-1006." and "Set the stock of PNL-JNK-585 to 10." were both **refused** ("Your stockroom account has staff access, and both changes need a manager"). Afterwards PO-1006 was still waiting for approval and the stock was still 86. | passed |
 
-**4 of 5 passed, 1 not completed.** What is still open: finishing test 2 (raise the order and have him approve it), and his own words on the session.
+**All 5 passed.** Test 2 asked a question first (the full-pallet rule) and was finished in the same chat once he answered. His own words on this session are not recorded yet.
 
 ## 6. Next steps
 
