@@ -1,11 +1,11 @@
 import { env } from "cloudflare:workers";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getAuth } from "../../src/auth";
 import { forTenant } from "../../src/db";
 import { testEmbed, toPgVector } from "../../src/embedding";
 import type { ImportMessage } from "../../src/imports";
 import { userStateFor } from "../../src/user-state";
-import { addMember, callMcp, callConfirmed, callTool, rawMcp, signUp, tokenFor } from "../helpers";
+import { addMember, callMcp, callConfirmed, callTool, rawMcp, resetWriteLimit, signUp, tokenFor } from "../helpers";
 import { UNTRUSTED_CLOSE, UNTRUSTED_OPEN } from "../../src/security";
 import { captureImports, csvOf, deliver, startImport } from "../queue";
 import { createRun, startReportRun } from "../workflow";
@@ -53,6 +53,17 @@ beforeAll(async () => {
   await deliver(bImport.messages);
 });
 afterAll(() => capture.restore());
+
+// The two admins (and A's member) make every write in this suite, more than
+// the 20-writes-a-minute limit allows. On a slow database the minute passes
+// between tests; on a fast one it doesn't, and later tests were refused with
+// "Rate limit reached". So each test starts with an empty window: no test
+// depends on how fast the ones before it ran.
+beforeEach(async () => {
+  await resetWriteLimit({ orgId: a.orgId, userId: a.adminUserId });
+  await resetWriteLimit({ orgId: b.orgId, userId: b.adminUserId });
+  await resetWriteLimit({ orgId: a.orgId, userId: aMember.userId });
+});
 
 describe("each tier reaches its own database", () => {
   it("puts the dedicated company's rows only in its own database, and none in the shared one", async () => {

@@ -155,3 +155,12 @@ For context: I run Paddle in production for my own product, Beepsme. Paddle is a
 - **What I learned:** The most important thing I learned was connecting a Stripe payment method.
 - **What was hard, and how I got past it:** The hardest part was the Stripe webhook. Stripe doesn't list Pakistan, so I made a US test account, set up the webhook with a test key, and paid with the test card until my company really moved to Pro.
 - **What I will learn next on my own:** Next I will learn Paddle billing.
+
+## After grading: tests that depended on timing (fixed 14 December 2026, tag `step-20-done-v2`)
+
+- **What the Board found:** in one full run on a fast local Postgres, three cross-tenant tests failed with "Rate limit reached". The suite makes every write as the same two admins, which is more than the limit of 20 writes a minute allows. Over Neon the tests are slow enough that the minute passes between them; on a fast database it doesn't.
+- **How I reproduced it:** I stretched the write window from 60 seconds to 1 hour for one local run only, which acts like a very fast database. The same three tests failed: "renders injected text as quoted data…", "each company's import writes orders only into its own database…" and "each run carries its company in the envelope…". (Two tests of the window itself in `drafts.test.ts` also failed in that run, as expected, because they test the 60-second window.) I then put the window back to 60 seconds.
+- **The fix (tests only, no server code changed):** a `resetWriteLimit` helper in `test/helpers.ts` empties one user's write window in their Durable Object, and the cross-tenant suite calls it in a `beforeEach` for both admins and A's member. So each test starts with an empty window, and no test depends on how fast the ones before it ran. The tests of the limit itself still use their own users and never reset it.
+- **Proof:**
+  - with the 1-hour window: `test/tenancy/cross-tenant.test.ts` **45 of 45 passed** (3 failed before the fix);
+  - with the real 60-second window: typecheck and `scripts/check-architecture.sh` pass. In the full run, 13 files passed and 6 hit Neon network errors ("Neon timeout", "Connection terminated unexpectedly"), with no "Rate limit reached" anywhere. I re-ran those 6 files: **110 of 110 passed**. Together that is all 239 tests.

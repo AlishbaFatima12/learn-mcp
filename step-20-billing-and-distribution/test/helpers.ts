@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
-import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
+import { createExecutionContext, runInDurableObject, waitOnExecutionContext } from "cloudflare:test";
 import worker from "../src/index";
 import { MCP_RESOURCE, getAuth } from "../src/auth";
+import { type UserState, userStateFor } from "../src/user-state";
 
 const PROTOCOL_VERSION = "2026-07-28";
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
@@ -144,4 +145,18 @@ export async function callConfirmed(token: string, name: string, args: Record<st
   const confirmation = first?.structuredContent?.confirmation_token;
   if (first?.structuredContent?.confirmationRequired !== true || typeof confirmation !== "string") return first;
   return callTool(token, name, { ...args, confirmation_token: confirmation });
+}
+
+/**
+ * Empties one user's write-limit window in one company, as if a minute had
+ * passed. A suite that makes many writes as the same user calls it before
+ * each test, so whether a test passes never depends on how fast the database
+ * answered the tests before it (20 writes a minute is a real limit, and a
+ * fast local Postgres can reach it within one suite). The tests of the limit
+ * itself (drafts.test.ts) use their own users and never call this.
+ */
+export async function resetWriteLimit(tenant: { orgId: string; userId: string }): Promise<void> {
+  await runInDurableObject(userStateFor(env, tenant), (_instance: UserState, state) => {
+    state.storage.kv.delete("writes");
+  });
 }
