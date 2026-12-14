@@ -167,6 +167,12 @@ So a migration or a test write in one step can no longer change another step's d
 
 The push of that change (`2ef6bcf`) started no pipeline run: GitHub had disabled Actions on the fork (its banner says it does this to forks to save compute), which is also why the re-run of run 48354475390 stayed queued. I re-enabled Actions on 10 December 2026, and the next push (`e71b027`) ran the whole pipeline, [run 48545804734](https://github.com/AlishbaFatima12/learn-mcp/actions/runs/48545804734): checks, tests, deploy-staging and the staging gate passed; I approved production, and deploy-production migrated `step18` and `step18_enterprise` and passed its smoke check. Afterwards `/` returned 200, `/mcp` without a token 401, a new test user's `list_orders` answered, and `pg_stat_activity` showed production connected to `step18`, with nothing connected to `neondb`.
 
+**After grading (14 December 2026, tag `step-18-done-v2`).** The `step-18-done` tag (10 December) already had this change, but `RELEASE.md` and `.env.example` still named `neondb` and `tenant_enterprise`, so the tag read as if production still shared them. I corrected `RELEASE.md` and `.env.example`; no code, Hyperdrive ID or data changed. Checked again the same day:
+
+- `wrangler hyperdrive list`: `learn-mcp-step-18` reaches `step18` and `learn-mcp-step-18-enterprise` reaches `step18_enterprise`, the IDs in `wrangler.jsonc`.
+- In both databases (read-only queries as the owner): the copied data (859 orders across 4 companies in `step18`, 8 in `step18_enterprise`), all 14 migrations, row-level security forced on all 12 tables, and `stockroom_app` allowed to connect.
+- Live: `/` returns 200 and `/mcp` without a token returns 401.
+
 ## Reflection
 
 - **What I learned:** In step 18 we used 3 environments, dev, staging and production, each with its own database, sign-in and secrets, and a GitHub pipeline for deploying to staging and production. We tested the security of user A and user B.

@@ -127,6 +127,12 @@ Until 10 December 2026, steps 13 to 18 all read the same two Neon databases, `ne
 
 So a migration or a test write in one step can no longer change another step's data.
 
+**After grading (14 December 2026, tag `step-14-done-v2`).** The Board graded this step at `step-14-done` (6 December), which was tagged before this change, so it still showed the shared `neondb`. The change was live, but `wrangler.jsonc`'s comments and `.env.example` still named `neondb` and `tenant_enterprise`. I corrected `wrangler.jsonc`'s comments and `.env.example`; no code, Hyperdrive ID or data changed. Checked again the same day:
+
+- `wrangler hyperdrive list`: `learn-mcp-step-14` reaches `step14` and `learn-mcp-step-14-enterprise` reaches `step14_enterprise`, the IDs in `wrangler.jsonc`.
+- In both databases (read-only queries as the owner): the copied data (859 orders across 4 companies in `step14`, 8 in `step14_enterprise`), all 14 migrations, row-level security forced on all 12 tables, and `stockroom_app` allowed to connect.
+- Live: `/` returns 200 and `/mcp` without a token returns 401.
+
 ## Reflection
 
 - **What I learned:** I learned to run the same report as a task, so the app can follow and cancel it.

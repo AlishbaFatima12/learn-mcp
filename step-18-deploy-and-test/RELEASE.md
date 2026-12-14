@@ -8,7 +8,7 @@ Environments (all on workers.dev, no custom domain; see `wrangler.jsonc`):
 | --- | --- | --- | --- |
 | dev | `learn-mcp-step-18-dev` | `npm run dev` locally (`npm run deploy:dev` if needed) | its own D1, KV, queues; Neon `step18_dev*` |
 | staging | `learn-mcp-step-18-staging` | CI, on every push to `main` | its own D1, KV, queues; Neon `step18_staging*` |
-| production | `learn-mcp-step-18` | CI, after the staging gate **and** a person's approval | its own D1, KV, queues; Neon `neondb`, `tenant_enterprise` |
+| production | `learn-mcp-step-18` | CI, after the staging gate **and** a person's approval | its own D1, KV, queues; Neon `step18*` (until 10 Dec 2026 `neondb`, `tenant_enterprise`) |
 
 ## 1. Version and changelog (before you merge)
 

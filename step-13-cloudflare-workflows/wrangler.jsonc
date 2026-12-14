@@ -35,12 +35,14 @@
   // tenantKey() (org:<orgId>:settings). Neon stays the source of truth.
   //   npx wrangler kv namespace create learn-mcp-step-13-cache
   "kv_namespaces": [{ "binding": "CACHE", "id": "8673eb02d0934f78999b63350fa3c249" }],
-  // One Hyperdrive config per tenant database, all on Neon branch step-13,
+  // One Hyperdrive config per tenant database, all on Neon branch step-13 in
+  // this step's OWN databases (step13, step13_enterprise; until 10 December
+  // 2026 steps 13 to 18 shared neondb and tenant_enterprise),
   // all connecting as stockroom_app (NOBYPASSRLS), all with query caching
   // OFF (a cache keyed on SQL text doesn't see the company setting).
-  //   HYPERDRIVE             the shared database "neondb": most companies,
+  //   HYPERDRIVE             the shared-tier database "step13": most companies,
   //                          kept apart by row-level security
-  //   HYPERDRIVE_ENTERPRISE  the dedicated database "tenant_enterprise":
+  //   HYPERDRIVE_ENTERPRISE  the dedicated database "step13_enterprise":
   //                          one enterprise company, and no one else's rows
   // Created with:
   //   npx wrangler hyperdrive create <name> --connection-string="postgresql://stockroom_app:<password>@<direct host>/<database>?sslmode=require" --caching-disabled
